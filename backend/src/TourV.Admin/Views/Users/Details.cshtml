@@ -1,0 +1,155 @@
+@model TourV.Application.Admin.AdminUserDetail
+@using TourV.Domain.Social
+@{
+    var u = Model.User;
+    ViewData["Title"] = u.IsDeleted ? TourV.Domain.Users.User.DeletedDisplayName : u.FullName;
+}
+
+<a asp-action="Index" class="small text-decoration-none">‹ Danh sách người dùng</a>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+        <div class="text-muted">@(u.IsDeleted ? "Tài khoản đã xóa (TK06): dữ liệu cá nhân đã được xóa." : u.Email)</div>
+        <div class="mt-1">
+            @if (u.IsAdmin) { <span class="badge text-bg-primary">Quản trị</span> }
+            @if (u.IsLocked) { <span class="badge text-bg-danger">Đã khóa</span> }
+            @if (!u.EmailConfirmed && !u.IsDeleted) { <span class="badge text-bg-warning">Chưa xác thực email</span> }
+            <span class="badge text-bg-light border">Tham gia @AdminText.Local(u.CreatedAt)</span>
+            @if (u.Warnings > 0) { <span class="badge text-bg-warning">@u.Warnings lần cảnh báo</span> }
+            <a asp-controller="Content" asp-action="Index" asp-route-authorId="@u.Id" class="small ms-1">Xem nội dung đã đăng</a>
+        </div>
+    </div>
+    @if (!u.IsDeleted)
+    {
+        <div class="d-flex gap-2">
+            @if (!u.IsAdmin)
+            {
+                if (u.IsLocked)
+                {
+                    <form asp-action="Unlock" asp-route-id="@u.Id" method="post"><button class="btn btn-success">Mở khóa</button></form>
+                }
+                else
+                {
+                    <form asp-action="Lock" asp-route-id="@u.Id" method="post"
+                          onsubmit="return confirm('Khóa tài khoản này? Người dùng sẽ bị đăng xuất khỏi mọi thiết bị.');">
+                        <button class="btn btn-danger">Khóa tài khoản</button>
+                    </form>
+                }
+            }
+            @if (!u.IsLocked)
+            {
+                <form asp-action="SetAdmin" asp-route-id="@u.Id" method="post"
+                      onsubmit="return confirm('@(u.IsAdmin ? "Gỡ quyền quản trị của tài khoản này?" : "Cấp quyền quản trị cho tài khoản này?")');">
+                    <input type="hidden" name="isAdmin" value="@(u.IsAdmin ? "false" : "true")" />
+                    <button class="btn btn-outline-primary">@(u.IsAdmin ? "Gỡ quyền quản trị" : "Cấp quyền quản trị")</button>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+@if (Model.SuggestLock)
+{
+    <div class="alert alert-warning">
+        Tài khoản này đã bị cảnh báo @u.Warnings lần. Nếu vẫn tiếp tục vi phạm, hãy cân nhắc khóa tài khoản (hệ thống không tự khóa).
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Hồ sơ</h2>
+            <p class="mb-2">@(string.IsNullOrWhiteSpace(Model.Bio) ? "Chưa có giới thiệu." : Model.Bio)</p>
+            <div class="small text-muted mb-1">Sở thích</div>
+            <div class="mb-3">
+                @if (Model.Interests.Count == 0) { <span class="text-muted small">Chưa chọn</span> }
+                @foreach (var i in Model.Interests) { <span class="badge text-bg-light border me-1">@i</span> }
+            </div>
+            <dl class="row small mb-0">
+                <dt class="col-7 fw-normal text-muted">Người theo dõi</dt><dd class="col-5 text-end">@Model.Followers</dd>
+                <dt class="col-7 fw-normal text-muted">Đang theo dõi</dt><dd class="col-5 text-end">@Model.Following</dd>
+                <dt class="col-7 fw-normal text-muted">Bài viết</dt><dd class="col-5 text-end">@u.Posts</dd>
+                <dt class="col-7 fw-normal text-muted">Check-in</dt><dd class="col-5 text-end">@u.CheckIns</dd>
+                <dt class="col-7 fw-normal text-muted">Đánh giá</dt><dd class="col-5 text-end">@Model.Reviews</dd>
+                <dt class="col-7 fw-normal text-muted">Báo giá</dt><dd class="col-5 text-end">@Model.PriceReports</dd>
+                <dt class="col-7 fw-normal text-muted">Đã gửi báo cáo vi phạm</dt><dd class="col-5 text-end">@Model.ReportsMade</dd>
+            </dl>
+        </div></div>
+        <p class="small text-muted mt-2">
+            Khóa tài khoản sẽ thu hồi mọi phiên đăng nhập; phiên đang mở hết hạn trong tối đa 15 phút.
+            Trang này không hiển thị vị trí, check-in chi tiết hay liên hệ khẩn cấp của người dùng.
+        </p>
+    </div>
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Báo cáo về người dùng này</h2>
+            @if (Model.ReportsAgainstUser.Count == 0)
+            {
+                <p class="text-muted small mb-0">Chưa có báo cáo nào.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Lý do</th><th>Chi tiết</th><th>Trạng thái</th><th>Lúc</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.ReportsAgainstUser)
+                    {
+                        <tr>
+                            <td>@AdminText.Reason(r.Reason)</td>
+                            <td class="small">@(r.Details ?? "—")</td>
+                            <td class="small">@AdminText.ReportStatusText(r.Status)</td>
+                            <td class="small text-nowrap">@AdminText.Local(r.CreatedAt)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div></div>
+
+        <div class="card mt-3" id="warn"><div class="card-body">
+            <h2 class="h6">Cảnh báo tài khoản</h2>
+            @if (!u.IsDeleted && !u.IsAdmin)
+            {
+                <form asp-action="Warn" asp-route-id="@u.Id" method="post" class="row g-2 align-items-end mb-3"
+                      onsubmit="return confirm('Gửi cảnh báo? Người dùng sẽ nhận thông báo trong ứng dụng.');">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small mb-1" for="reason">Lý do</label>
+                        <select class="form-select form-select-sm" id="reason" name="reason">
+                            @foreach (var reason in Enum.GetValues<ReportReason>())
+                            {
+                                <option value="@reason">@TourV.Application.Common.Messages.ReasonText(reason)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-12 col-md">
+                        <label class="form-label small mb-1" for="note">Lời nhắn (không bắt buộc)</label>
+                        <input class="form-control form-control-sm" id="note" name="note" maxlength="@TourV.Domain.Users.AccountWarning.NoteMaxLength"
+                               placeholder="vd: Bài viết quảng cáo tour lặp lại nhiều lần" />
+                    </div>
+                    <div class="col-auto"><button class="btn btn-sm btn-warning">Gửi cảnh báo</button></div>
+                </form>
+            }
+            @if (Model.Warnings.Count == 0)
+            {
+                <p class="text-muted small mb-0">Chưa bị cảnh báo lần nào.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Lý do</th><th>Lời nhắn</th><th>Người gửi</th><th>Lúc</th></tr></thead>
+                    <tbody>
+                    @foreach (var w in Model.Warnings)
+                    {
+                        <tr>
+                            <td>@TourV.Application.Common.Messages.ReasonText(w.Reason)</td>
+                            <td class="small">@(w.Note ?? "—")</td>
+                            <td class="small">@(w.AdminName ?? "—")</td>
+                            <td class="small text-nowrap">@AdminText.Local(w.CreatedAt)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div></div>
+    </div>
+</div>

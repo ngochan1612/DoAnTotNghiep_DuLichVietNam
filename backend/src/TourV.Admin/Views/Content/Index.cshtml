@@ -1,0 +1,43 @@
+@model ContentListViewModel<TourV.Application.Admin.AdminPostRow>
+@{
+    ViewData["Title"] = "Nội dung · Bài viết";
+    var r = Model.Result;
+    var q = Model.Query;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<partial name="_Tabs" model="q" />
+
+@if (r.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("Không có bài viết nào", "Thử bỏ bộ lọc hoặc tìm bằng từ khóa khác."))" />
+}
+@foreach (var p in r.Items)
+{
+    <div class="card mb-2 @(p.IsHidden ? "border-dark" : p.PendingReports > 0 ? "border-warning" : "")">
+        <div class="card-body py-2">
+            <div class="d-flex flex-wrap gap-2 align-items-center small mb-1">
+                <a asp-controller="Users" asp-action="Details" asp-route-id="@p.AuthorId" class="fw-semibold text-decoration-none">@p.AuthorName</a>
+                <span class="text-muted">@AdminText.Local(p.CreatedAt)</span>
+                <span class="badge text-bg-light border">@AdminText.VisibilityText(p.Visibility)</span>
+                @if (p.IsHidden) { <span class="badge text-bg-dark">Đang ẩn</span> }
+                @if (p.PendingReports > 0) { <span class="badge text-bg-warning">@p.PendingReports báo cáo chờ xử lý</span> }
+                <span class="ms-auto text-muted">♥ @p.Likes · 💬 @p.Comments · 🖼 @p.Images</span>
+            </div>
+            @if (p.Places.Count > 0)
+            {
+                <div class="small text-muted mb-1">📍 @string.Join(", ", p.Places)</div>
+            }
+            <div class="mb-2" style="white-space: pre-wrap">@(string.IsNullOrEmpty(p.Content) ? "(chỉ có ảnh/video)" : p.Content)</div>
+            <form asp-action="SetPostHidden" asp-route-id="@p.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('@(p.IsHidden ? "Hiển thị lại bài viết này?" : "Ẩn bài viết này? Tác giả sẽ được thông báo.")');">
+                <input type="hidden" name="hidden" value="@(p.IsHidden ? "false" : "true")" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="btn btn-sm @(p.IsHidden ? "btn-outline-success" : "btn-outline-danger")">@(p.IsHidden ? "Hiển thị lại" : "Ẩn bài viết")</button>
+            </form>
+            <a asp-controller="Users" asp-action="Details" asp-route-id="@p.AuthorId" asp-fragment="warn" class="btn btn-sm btn-outline-warning">Cảnh báo tác giả</a>
+        </div>
+    </div>
+}
+
+<partial name="_Pager" model="@(new PagerModel(r.Page, r.Size, r.Total, page => Url.Action("Index", new { q.Q, q.Filter, q.AuthorId, page })!, "bài viết"))" />

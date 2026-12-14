@@ -1,0 +1,85 @@
+@model IReadOnlyList<TourV.Infrastructure.Osm.OsmDataset>
+@{
+    ViewData["Title"] = "Dữ liệu OpenStreetMap";
+}
+
+<h1 class="h3 mb-2">Dữ liệu OpenStreetMap</h1>
+<p class="text-muted small">
+    Địa điểm lấy từ OpenStreetMap qua Overpass (© OpenStreetMap contributors, giấy phép ODbL). Bước 1: tải dữ liệu theo truy vấn trong
+    <code>data/osm</code>. Bước 2: nhập thành địa điểm. Nhập lại nhiều lần không tạo trùng (dựa trên OsmId); địa điểm quản trị viên đã sửa được giữ nguyên.
+    Hai việc này chạy nền trong API, có thể mất vài phút; tải lại trang để xem kết quả.
+</p>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead class="table-light">
+        <tr><th>Bộ dữ liệu</th><th>File đã tải</th><th>Lần chạy gần nhất</th><th style="min-width: 340px"></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var d in Model)
+        {
+            var run = d.LastRun;
+            <tr>
+                <td class="fw-semibold">@d.Name</td>
+                <td class="small">
+                    @if (d.DownloadedAt is { } at)
+                    {
+                        <span>@AdminText.Local(at)</span><div class="text-muted">@((d.SizeBytes ?? 0) / 1024) KB</div>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Chưa tải</span>
+                    }
+                </td>
+                <td class="small">
+                    @if (run is null)
+                    {
+                        <span class="text-muted">—</span>
+                    }
+                    else
+                    {
+                        <div>
+                            @(run.Kind == "fetch" ? "Tải" : run.DryRun ? "Chạy thử nhập" : "Nhập") · @AdminText.Local(run.StartedAt)
+                            @if (run.FinishedAt is null) { <span class="badge text-bg-info">Đang chạy</span> }
+                            else if (run.Success == true) { <span class="badge text-bg-success">Xong</span> }
+                            else { <span class="badge text-bg-danger">Lỗi</span> }
+                        </div>
+                        @if (run.Result is { } r)
+                        {
+                            <div class="text-muted">Đọc @r.Read · khớp danh mục @r.Mapped · chọn @r.Selected · thêm @r.Created · cập nhật @r.Updated · giữ bản admin sửa @r.SkippedEdited · không rõ tỉnh @r.WithoutProvince</div>
+                        }
+                        @if (run.Message is not null) { <div class="text-danger">@run.Message</div> }
+                    }
+                </td>
+                <td>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        @if (d.HasQuery)
+                        {
+                            <form method="post" asp-action="Fetch">
+                                <input type="hidden" name="name" value="@d.Name" />
+                                <button class="btn btn-sm btn-outline-primary">Tải từ Overpass</button>
+                            </form>
+                        }
+                        @if (d.DownloadedAt is not null)
+                        {
+                            <form method="post" asp-action="Import" class="d-flex flex-wrap gap-2 align-items-center">
+                                <input type="hidden" name="name" value="@d.Name" />
+                                <input type="number" name="maxPerProvince" min="1" max="500" class="form-control form-control-sm" style="width: 110px" placeholder="Tối đa/tỉnh" />
+                                <div class="form-check form-check-inline small mb-0">
+                                    <input class="form-check-input" type="checkbox" name="enrich" value="true" id="e-@d.Name" />
+                                    <label class="form-check-label" for="e-@d.Name">Ảnh, mô tả Wikipedia</label>
+                                </div>
+                                <div class="form-check form-check-inline small mb-0">
+                                    <input class="form-check-input" type="checkbox" name="dryRun" value="true" id="d-@d.Name" checked />
+                                    <label class="form-check-label" for="d-@d.Name">Chạy thử</label>
+                                </div>
+                                <button class="btn btn-sm btn-success">Nhập</button>
+                            </form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,161 @@
+@model SeasonFormViewModel
+@using TourV.Domain.Seasons
+@{
+    ViewData["Title"] = Model.IsNew ? "Thêm mùa du lịch" : "Sửa mùa du lịch";
+    var f = Model.Form;
+}
+
+<a asp-action="Index" class="small text-decoration-none">‹ Mùa du lịch</a>
+<h1 class="h3 mt-2 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@f.Id">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <div class="mb-3">
+                <label asp-for="Form.Name" class="form-label">Tên mùa</label>
+                <input asp-for="Form.Name" class="form-control" maxlength="150" placeholder="vd: Mùa lúa chín Mù Cang Chải" />
+                <span asp-validation-for="Form.Name" class="text-danger small"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Form.Kind" class="form-label">Loại</label>
+                    <select asp-for="Form.Kind" class="form-select">
+                        @foreach (var k in Enum.GetValues<SeasonKind>())
+                        {
+                            <option value="@k" selected="@(f.Kind == k)">@AdminText.SeasonKindText(k)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Form.ProvinceId" class="form-label">Tỉnh/thành</label>
+                    <select asp-for="Form.ProvinceId" class="form-select">
+                        <option value="">— Chọn —</option>
+                        @foreach (var p in Model.Provinces)
+                        {
+                            <option value="@p.Id" selected="@(f.ProvinceId == p.Id)">@p.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.ProvinceId" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label asp-for="Form.StartMonth" class="form-label">Từ tháng</label>
+                    <select asp-for="Form.StartMonth" class="form-select">
+                        @for (var m = 1; m <= 12; m++) { <option value="@m" selected="@(f.StartMonth == m)">Tháng @m</option> }
+                    </select>
+                </div>
+                <div class="col-6">
+                    <label asp-for="Form.EndMonth" class="form-label">Đến tháng</label>
+                    <select asp-for="Form.EndMonth" class="form-select">
+                        @for (var m = 1; m <= 12; m++) { <option value="@m" selected="@(f.EndMonth == m)">Tháng @m</option> }
+                    </select>
+                    <div class="form-text">Có thể vắt qua năm mới, vd: tháng 11 – tháng 2.</div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.Description" class="form-label">Mô tả</label>
+                <textarea asp-for="Form.Description" class="form-control" rows="4" maxlength="2000"></textarea>
+                <span asp-validation-for="Form.Description" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.Tips" class="form-label">Kinh nghiệm, lưu ý</label>
+                <textarea asp-for="Form.Tips" class="form-control" rows="3" maxlength="1000"></textarea>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.CoverImageUrl" class="form-label">Ảnh bìa (đường dẫn)</label>
+                <input asp-for="Form.CoverImageUrl" class="form-control" maxlength="500" placeholder="https://… (Wikimedia Commons, ảnh tự chụp…)" />
+                <span asp-validation-for="Form.CoverImageUrl" class="text-danger small"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                    <label asp-for="Form.SourceUrl" class="form-label">Nguồn (đường dẫn)</label>
+                    <input asp-for="Form.SourceUrl" class="form-control" maxlength="500" placeholder="https://… (trang du lịch của tỉnh…)" />
+                    <span asp-validation-for="Form.SourceUrl" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Form.SourceNote" class="form-label">Ghi chú nguồn</label>
+                    <input asp-for="Form.SourceNote" class="form-control" maxlength="300" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <div class="form-check">
+                    <input asp-for="Form.IsActive" class="form-check-input" />
+                    <label asp-for="Form.IsActive" class="form-check-label">Hiển thị trong ứng dụng</label>
+                </div>
+                <div class="form-check">
+                    <input asp-for="Form.MarkVerified" class="form-check-input" />
+                    <label asp-for="Form.MarkVerified" class="form-check-label">Tôi vừa kiểm tra thông tin với nguồn</label>
+                </div>
+                @if (!Model.IsNew)
+                {
+                    <div class="small text-muted">Kiểm tra lần cuối: @(f.VerifiedAt is { } v ? AdminText.Local(v) : "chưa kiểm tra").</div>
+                }
+            </div>
+            <button type="submit" class="btn btn-success">Lưu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+        </form>
+    </div>
+
+    @if (!Model.IsNew)
+    {
+        <div class="col-lg-5 mt-4 mt-lg-0">
+            <h2 class="h5">Địa điểm của mùa (@Model.Places.Count)</h2>
+            @if (f.Kind == SeasonKind.Hazard)
+            {
+                <p class="small text-muted">Mùa thiên tai áp dụng cho cả tỉnh: không cần gắn địa điểm.</p>
+            }
+            <ul class="list-group mb-3">
+                @foreach (var p in Model.Places)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@p.Name <span class="text-muted small">· @p.CategoryName</span></span>
+                        <form method="post" asp-action="RemovePlace" asp-route-id="@f.Id">
+                            <input type="hidden" name="placeId" value="@p.Id" />
+                            <button class="btn btn-sm btn-outline-danger">Bỏ</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+            <form method="get" asp-action="Edit" asp-route-id="@f.Id" class="d-flex gap-2 mb-2">
+                <input name="q" value="@Model.Search" class="form-control" placeholder="Tìm địa điểm trong tỉnh (không cần dấu)" />
+                <button class="btn btn-outline-success">Tìm</button>
+            </form>
+            @foreach (var p in Model.Found)
+            {
+                <form method="post" asp-action="AddPlace" asp-route-id="@f.Id" class="d-flex justify-content-between align-items-center border-bottom py-1">
+                    <span class="small">@p.Name <span class="text-muted">· @p.CategoryName</span></span>
+                    <input type="hidden" name="placeId" value="@p.Id" />
+                    <input type="hidden" name="q" value="@Model.Search" />
+                    <button class="btn btn-sm btn-success">Gắn</button>
+                </form>
+            }
+            @if (Model.Search is not null && Model.Found.Count == 0)
+            {
+                <p class="small text-muted">Không tìm thấy địa điểm đã duyệt nào.</p>
+            }
+
+            <h2 class="h5 mt-4">Báo hiện trạng của người dùng</h2>
+            @if (Model.Reports.Count == 0)
+            {
+                <p class="small text-muted">Chưa có báo cáo.</p>
+            }
+            @foreach (var r in Model.Reports)
+            {
+                <div class="border rounded p-2 mb-2 @(r.IsHidden ? "bg-light text-muted" : "")">
+                    <div class="d-flex justify-content-between">
+                        <strong class="small">@AdminText.SeasonStatusText(r.Status)</strong>
+                        <span class="small text-muted">@r.ObservedOn.ToString("dd/MM/yyyy") · @r.UserName</span>
+                    </div>
+                    @if (r.Note is not null) { <div class="small">@r.Note</div> }
+                    <form method="post" asp-action="HideReport" asp-route-id="@f.Id" class="mt-1">
+                        <input type="hidden" name="reportId" value="@r.Id" />
+                        <input type="hidden" name="hidden" value="@(r.IsHidden ? "false" : "true")" />
+                        <button class="btn btn-sm btn-outline-secondary">@(r.IsHidden ? "Hiện lại" : "Ẩn")</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,39 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Secrets / credentials (CLAUDE.md mục 5)
+appsettings.*.local.json
+google-services.json
+GoogleService-Info.plist
+*firebase*adminsdk*.json
+*.keystore
+*.jks
+key.properties
+.local/
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/android/local.properties
+mobile/android/.gradle/
+
+# Legacy code kept only for reference
+_legacy/**/bin/
+_legacy/**/obj/
+_legacy/**/node_modules/
+
+# OSM intermediate files (merged into data/seed/provinces.geojson)
+data/osm/raw/boundary-*.geojson
+
+# QT06: last OSM fetch/import run started from the admin site
+data/osm/raw/*.status.json
+
+# Built APKs (too large for GitHub)
+*.apk
+*.aab
+mobile/flutter-apk/

@@ -1,0 +1,46 @@
+@model TourV.Application.Admin.AdminContentQuery
+@using TourV.Application.Admin
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var filters = action == "Reviews" ? new[] { ContentFilter.All, ContentFilter.Reported } : Enum.GetValues<ContentFilter>();
+}
+<h1 class="h3 mb-3">Nội dung</h1>
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(action == "Index" ? "active" : "")" asp-action="Index" asp-route-authorId="@Model.AuthorId">Bài viết</a></li>
+    <li class="nav-item"><a class="nav-link @(action == "Comments" ? "active" : "")" asp-action="Comments" asp-route-authorId="@Model.AuthorId">Bình luận</a></li>
+    <li class="nav-item"><a class="nav-link @(action == "Reviews" ? "active" : "")" asp-action="Reviews" asp-route-authorId="@Model.AuthorId">Đánh giá</a></li>
+</ul>
+
+<form method="get" asp-action="@action" class="row g-2 align-items-end mb-2">
+    @if (Model.AuthorId is { } author)
+    {
+        <input type="hidden" name="AuthorId" value="@author" />
+    }
+    <div class="col-12 col-md-5">
+        <label class="form-label small mb-1" for="q">@(action == "Reviews" ? "Nội dung, tác giả hoặc tên địa điểm" : "Nội dung hoặc tên tác giả")</label>
+        <input class="form-control" id="q" name="Q" value="@Model.Q" />
+    </div>
+    <div class="col-8 col-md-3">
+        <label class="form-label small mb-1" for="filter">Lọc</label>
+        <select class="form-select" id="filter" name="Filter">
+            @foreach (var f in filters)
+            {
+                <option value="@f" selected="@(Model.Filter == f)">@AdminText.ContentFilterText(f)</option>
+            }
+        </select>
+    </div>
+    <div class="col-4 col-md-2 d-grid">
+        <button class="btn btn-outline-success" type="submit">Tìm</button>
+    </div>
+</form>
+@if (Model.AuthorId is { } a)
+{
+    <div class="alert alert-light border py-2 small">
+        Đang xem nội dung của <a asp-controller="Users" asp-action="Details" asp-route-id="@a">một người dùng</a>.
+        <a asp-action="@action" class="ms-2">Bỏ lọc</a>
+    </div>
+}
+<p class="text-muted small">
+    Bài viết “Chỉ mình tôi” và bình luận trong đó không hiển thị ở đây. Ẩn hoặc gỡ nội dung sẽ báo cho tác giả và đóng các báo cáo đang chờ về nó;
+    muốn cảnh báo tài khoản, mở trang của tác giả.
+</p>

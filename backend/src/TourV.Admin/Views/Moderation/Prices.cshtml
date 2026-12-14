@@ -1,0 +1,80 @@
+@model TourV.Application.Common.PagedResult<TourV.Application.Admin.PriceQueueRow>
+@{
+    ViewData["Title"] = "Báo giá bất thường";
+}
+
+<partial name="_Tabs" />
+
+<p class="text-muted small">
+    Báo giá lệch hơn 3 lần so với giá trung vị (6 tháng gần nhất, cùng loại) tự vào hàng chờ này và chưa được tính vào thống kê.
+    Duyệt nếu giá có thật (ví dụ hóa đơn rõ ràng), từ chối nếu nhập nhầm hoặc không đáng tin.
+</p>
+
+@if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("Không có báo giá nào đang chờ duyệt", "Báo giá lệch hơn 3 lần trung vị sẽ tự vào đây.", Done: true))" />
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Địa điểm</th>
+                <th>Món / dịch vụ</th>
+                <th class="text-end">Giá báo</th>
+                <th class="text-end">Trung vị hiện tại</th>
+                <th>Bằng chứng</th>
+                <th>Người báo</th>
+                <th style="min-width: 260px"></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Items)
+            {
+                <tr>
+                    <td><a asp-controller="Places" asp-action="Edit" asp-route-id="@r.PlaceId">@r.PlaceName</a></td>
+                    <td>
+                        @r.ItemName
+                        <div class="small text-muted">@AdminText.PriceType(r.ItemType) · trả ngày @r.PaidAt.ToString("dd/MM/yyyy")</div>
+                    </td>
+                    <td class="text-end fw-semibold">@AdminText.Vnd(r.Price)</td>
+                    <td class="text-end">
+                        @if (r.Median is { } m)
+                        {
+                            @AdminText.Vnd(m)
+                            <div class="small text-danger">×@((r.Price / m).ToString("0.0"))</div>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                        @if (r.FlagReason is not null) { <div class="small text-muted">@r.FlagReason</div> }
+                    </td>
+                    <td class="small">
+                        @if (r.ReceiptImageUrl is not null)
+                        {
+                            <a href="@r.ReceiptImageUrl" target="_blank" rel="noopener noreferrer">
+                                <img src="@r.ReceiptImageUrl" alt="Ảnh hóa đơn" width="56" height="56" class="rounded border object-fit-cover" loading="lazy" />
+                            </a>
+                        }
+                        @if (r.DistanceMeters is { } d) { <div>Vị trí cách @d.ToString("0") m</div> }
+                        @if (r.ReceiptImageUrl is null && r.DistanceMeters is null) { <span class="text-muted">—</span> }
+                    </td>
+                    <td class="small">@r.ReporterName<div class="text-muted">@AdminText.Local(r.CreatedAt)</div></td>
+                    <td>
+                        <form asp-action="Price" asp-route-id="@r.Id" method="post" class="d-flex flex-wrap gap-1">
+                            <input type="hidden" name="page" value="@Model.Page" />
+                            <input class="form-control form-control-sm" name="note" maxlength="500" placeholder="Ghi chú (không bắt buộc)" />
+                            <button class="btn btn-sm btn-success" name="approve" value="true">Duyệt</button>
+                            <button class="btn btn-sm btn-outline-danger" name="approve" value="false">Từ chối</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+<partial name="_Pager" model="@(new PagerModel(Model.Page, Model.Size, Model.Total, p => Url.Action("Prices", new { page = p })!, "báo giá"))" />

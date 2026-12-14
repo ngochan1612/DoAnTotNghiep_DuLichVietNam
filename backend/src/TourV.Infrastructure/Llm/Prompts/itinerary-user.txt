@@ -1,0 +1,17 @@
+Điểm đến: {{province}}
+Nơi cụ thể muốn đến: {{focus}}
+Số ngày: {{days}} ({{itemsPerDay}} địa điểm mỗi ngày)
+Thời gian đi: {{when}}; hôm nay là {{today}}
+Mùa ở điểm đến trong thời gian này: {{season}}
+Số người tham gia: {{people}}
+Ngân sách: {{budget}}
+Mục đích chuyến đi: {{purpose}} (mỗi ngày: {{dayPlan}})
+Sở thích: {{interests}}
+Ghi chú của người dùng: {{note}}
+Không chọn nơi liên quan tới: {{avoid}} (đã loại khỏi danh sách)
+Địa điểm bắt buộc theo ghi chú: {{pins}}
+
+DANH SÁCH ĐỊA ĐIỂM (mã | tên | danh mục | vĩ độ,kinh độ | giờ mở cửa | giá tham khảo):
+{{places}}
+
+Hãy lập lịch trình {{days}} ngày, mỗi ngày {{itemsPerDay}} địa điểm (tổng cộng {{totalItems}} địa điểm khác nhau), vừa ngân sách, và trả về JSON đúng cấu trúc đã nêu.

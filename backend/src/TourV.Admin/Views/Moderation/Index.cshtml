@@ -1,0 +1,76 @@
+@model TourV.Application.Common.PagedResult<TourV.Application.Admin.ReportedTarget>
+@using TourV.Application.Admin
+@using TourV.Domain.Social
+@{
+    ViewData["Title"] = "Kiểm duyệt";
+}
+
+<partial name="_Tabs" />
+
+<p class="text-muted small">
+    Mỗi dòng gom các báo cáo đang chờ về cùng một nội dung, nhiều báo cáo nhất ở trên. “Ẩn” sẽ ẩn bài viết/bình luận (tác giả được thông báo),
+    gỡ đánh giá hoặc khóa người dùng; “Bỏ qua” đóng các báo cáo mà không thay đổi nội dung.
+</p>
+
+@if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("Không có báo cáo vi phạm nào đang chờ", "Hàng chờ đã xử lý hết. Báo cáo mới từ người dùng sẽ hiện ở đây.", Done: true))" />
+}
+
+@foreach (var t in Model.Items)
+{
+    <div class="card mb-3 @(t.ReportCount >= 3 ? "border-danger" : "")">
+        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge text-bg-secondary">@AdminText.Target(t.Type)</span>
+            <span class="fw-semibold">@t.ReportCount báo cáo</span>
+            @foreach (var (reason, count) in t.Reasons.OrderByDescending(x => x.Value))
+            {
+                <span class="badge text-bg-warning">@AdminText.Reason(reason)@(count > 1 ? $" ×{count}" : "")</span>
+            }
+            <span class="small text-muted ms-auto">@AdminText.Local(t.FirstReportedAt)@(t.LastReportedAt != t.FirstReportedAt ? $" → {AdminText.Local(t.LastReportedAt)}" : "")</span>
+        </div>
+        <div class="card-body">
+            <div class="small text-muted mb-1">
+                @(t.Type == ReportTargetType.User ? "Tài khoản" : "Tác giả"):
+                @if (t.AuthorId is { } author)
+                {
+                    <a asp-controller="Users" asp-action="Details" asp-route-id="@author">@(t.AuthorName ?? "?")</a>
+                }
+                else
+                {
+                    <span>?</span>
+                }
+                @if (t.AlreadyHidden) { <span class="badge text-bg-dark ms-1">Đang ẩn</span> }
+                @if (t.Missing) { <span class="badge text-bg-light border ms-1">Nội dung đã bị xóa</span> }
+            </div>
+            @if (t.Context is not null)
+            {
+                <div class="small text-muted mb-1">@(t.Type == ReportTargetType.Review ? "Địa điểm" : "Trong bài viết"): @t.Context</div>
+            }
+            <blockquote class="border-start border-3 ps-3 mb-2" style="white-space: pre-wrap">@(t.Preview ?? "(không có nội dung)")</blockquote>
+            @if (t.Details.Count > 0)
+            {
+                <div class="small"><span class="text-muted">Người báo cáo ghi:</span>
+                    <ul class="mb-2">@foreach (var d in t.Details) { <li>@d</li> }</ul>
+                </div>
+            }
+            <form asp-action="Resolve" method="post" class="row g-2 align-items-center">
+                <input type="hidden" name="type" value="@t.Type" />
+                <input type="hidden" name="targetId" value="@t.TargetId" />
+                <input type="hidden" name="page" value="@Model.Page" />
+                <div class="col-12 col-md">
+                    <input class="form-control form-control-sm" name="note" maxlength="500" placeholder="Ghi chú xử lý (không bắt buộc)" />
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-sm btn-danger" name="action" value="@ModerationAction.Hide"
+                            onclick="return confirm('@(t.Type == ReportTargetType.User ? "Khóa tài khoản này?" : t.Type == ReportTargetType.Review ? "Gỡ đánh giá này?" : "Ẩn nội dung này?")');">
+                        @(t.Type switch { ReportTargetType.User => "Khóa tài khoản", ReportTargetType.Review => "Gỡ đánh giá", _ => "Ẩn nội dung" })
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" name="action" value="@ModerationAction.Dismiss">Bỏ qua</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<partial name="_Pager" model="@(new PagerModel(Model.Page, Model.Size, Model.Total, p => Url.Action("Index", new { page = p })!, "nội dung bị báo cáo"))" />

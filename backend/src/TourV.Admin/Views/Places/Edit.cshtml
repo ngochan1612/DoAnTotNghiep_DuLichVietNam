@@ -1,0 +1,244 @@
+@model PlaceFormViewModel
+@using TourV.Domain.Places
+@{
+    ViewData["Title"] = Model.IsNew ? "Thêm địa điểm" : Model.Form.Name;
+    var d = Model.Detail;
+}
+
+@section Head {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+}
+
+<nav class="small mb-2"><a asp-action="Index">‹ Danh sách địa điểm</a></nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-2">@ViewData["Title"]</h1>
+    @if (d is not null)
+    {
+        <span class="badge @AdminText.StatusBadge(d.Form.Status)">@AdminText.Status(d.Form.Status)</span>
+        <span class="badge text-bg-light border">@AdminText.Source(d.Source)</span>
+        @if (d.IsDeleted) { <span class="badge text-bg-dark">Đã ẩn</span> }
+        @if (d.IsManuallyEdited) { <span class="badge text-bg-info" title="Lần import OSM sau sẽ không ghi đè">Đã sửa tay</span> }
+    }
+</div>
+
+@if (d is not null && d.Form.Status == PlaceStatus.Pending && !d.IsDeleted)
+{
+    <div class="alert alert-warning">
+        <div class="fw-semibold mb-2">Đề xuất từ người dùng @(d.CreatedByEmail ?? "") — @AdminText.Local(d.CreatedAt)</div>
+        <div class="d-flex flex-wrap gap-2">
+            <form asp-action="Approve" asp-route-id="@d.Form.Id" method="post">
+                <button class="btn btn-success">Duyệt và hiển thị</button>
+            </form>
+            <form asp-action="Reject" asp-route-id="@d.Form.Id" method="post" class="d-flex gap-2 flex-grow-1">
+                <input class="form-control" name="note" placeholder="Lý do từ chối (người đề xuất sẽ thấy)" required maxlength="500" />
+                <button class="btn btn-outline-danger text-nowrap">Từ chối</button>
+            </form>
+        </div>
+    </div>
+}
+else if (d?.ModerationNote is not null)
+{
+    <div class="alert alert-secondary small">Lý do từ chối: @d.ModerationNote</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@Model.Form.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="Form.Name">Tên địa điểm</label>
+                <input class="form-control" asp-for="Form.Name" maxlength="@Place.NameMaxLength" />
+                <span class="text-danger small" asp-validation-for="Form.Name"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Form.CategoryId">Danh mục</label>
+                    <select class="form-select" asp-for="Form.CategoryId">
+                        @foreach (var c in Model.Categories)
+                        {
+                            <option value="@c.Id" selected="@(Model.Form.CategoryId == c.Id)">@c.Name</option>
+                        }
+                    </select>
+                    <span class="text-danger small" asp-validation-for="Form.CategoryId"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Form.Status">Trạng thái</label>
+                    <select class="form-select" asp-for="Form.Status">
+                        @foreach (var s in Enum.GetValues<PlaceStatus>())
+                        {
+                            <option value="@s" selected="@(Model.Form.Status == s)">@AdminText.Status(s)</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label">Vị trí <span class="text-muted small">(bấm lên bản đồ hoặc kéo ghim)</span></label>
+                <div id="map" class="rounded border mb-2" style="height: 320px"></div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text">Vĩ độ</span>
+                            <input class="form-control" asp-for="Form.Latitude" id="lat" step="any" />
+                        </div>
+                        <span class="text-danger small" asp-validation-for="Form.Latitude"></span>
+                    </div>
+                    <div class="col-6">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text">Kinh độ</span>
+                            <input class="form-control" asp-for="Form.Longitude" id="lng" step="any" />
+                        </div>
+                        <span class="text-danger small" asp-validation-for="Form.Longitude"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Form.ProvinceId">Tỉnh/thành</label>
+                <select class="form-select" asp-for="Form.ProvinceId">
+                    <option value="">Tự xác định từ tọa độ</option>
+                    @foreach (var p in Model.Provinces)
+                    {
+                        <option value="@p.Id" selected="@(Model.Form.ProvinceId == p.Id)">@p.Name</option>
+                    }
+                </select>
+                <div class="form-text">Tỉnh luôn được xác định từ ranh giới bản đồ; chỉ dùng lựa chọn này khi tọa độ nằm ngoài mọi ranh giới.</div>
+                <span class="text-danger small" asp-validation-for="Form.ProvinceId"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="Form.Address">Địa chỉ</label>
+                <input class="form-control" asp-for="Form.Address" maxlength="@Place.AddressMaxLength" />
+                <span class="text-danger small" asp-validation-for="Form.Address"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Form.Description">Mô tả</label>
+                <textarea class="form-control" asp-for="Form.Description" rows="6" maxlength="@Place.DescriptionMaxLength"></textarea>
+                <span class="text-danger small" asp-validation-for="Form.Description"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Form.OpeningHoursText">Giờ mở cửa</label>
+                <input class="form-control font-monospace" asp-for="Form.OpeningHoursText" placeholder="Mo-Fr 08:00-17:00; Sa,Su 07:00-21:00" />
+                <div class="form-text">Cú pháp OpenStreetMap: <code>24/7</code>, <code>Mo-Su 07:00-17:00</code>, <code>Mo off; Tu-Su 08:00-12:00,13:30-17:00</code>, <code>18:00-02:00</code> (qua nửa đêm).</div>
+                <span class="text-danger small" asp-validation-for="Form.OpeningHoursText"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">Thẻ</label>
+                @foreach (var t in Model.Tags)
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="Form.TagIds" value="@t.Id" id="tag-@t.Id" checked="@Model.Form.TagIds.Contains(t.Id)" />
+                        <label class="form-check-label small" for="tag-@t.Id">@t.Name</label>
+                    </div>
+                }
+            </div>
+            <div class="form-check mb-4">
+                <input class="form-check-input" asp-for="Form.IsOutdoor" />
+                <label class="form-check-label" asp-for="Form.IsOutdoor">Ngoài trời (dùng cho cảnh báo thời tiết)</label>
+            </div>
+
+            <button class="btn btn-success" type="submit">@(Model.IsNew ? "Thêm địa điểm" : "Lưu thay đổi")</button>
+        </form>
+    </div>
+
+    @if (d is not null)
+    {
+        <div class="col-lg-5">
+            <div class="card mb-3">
+                <div class="card-body small">
+                    <div><span class="text-muted">Đánh giá:</span> @(d.RatingCount == 0 ? "chưa có" : $"{d.RatingAverage:0.0}/5 từ {d.RatingCount} lượt")</div>
+                    @if (d.OsmId is not null)
+                    {
+                        <div><span class="text-muted">OSM:</span> <a href="https://www.openstreetmap.org/@d.OsmId" target="_blank" rel="noopener">@d.OsmId</a></div>
+                    }
+                    <div><span class="text-muted">Tạo lúc:</span> @AdminText.Local(d.CreatedAt) · <span class="text-muted">Cập nhật:</span> @AdminText.Local(d.UpdatedAt)</div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header fw-semibold">Ảnh (@d.Images.Count)</div>
+                <div class="card-body">
+                    <div class="row g-2 mb-3">
+                        @foreach (var img in d.Images)
+                        {
+                            <div class="col-6">
+                                <img src="@img.Url" class="img-fluid rounded border" style="aspect-ratio: 4/3; object-fit: cover" alt="" loading="lazy" />
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <span class="small text-muted text-truncate">@(img.Attribution ?? "")</span>
+                                    <form asp-action="RemoveImage" asp-route-id="@d.Form.Id" method="post">
+                                        <input type="hidden" name="imageId" value="@img.Id" />
+                                        <button class="btn btn-link btn-sm text-danger p-0" onclick="return confirm('Xóa ảnh này?')">Xóa</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <form asp-action="UploadImages" asp-route-id="@d.Form.Id" method="post" enctype="multipart/form-data" class="vstack gap-2 mb-3">
+                        <label class="form-label small mb-0" for="files">Tải ảnh từ máy (tối đa 10 ảnh một lần, mỗi ảnh ≤ @TourV.Application.Common.ImageUpload.MaxMb MB)</label>
+                        <input class="form-control form-control-sm" type="file" id="files" name="files" multiple required
+                               accept="@string.Join(',', TourV.Application.Common.ImageUpload.AllowedTypes)" />
+                        <input class="form-control form-control-sm" name="attribution" placeholder="Ghi nguồn (vd: Ảnh tự chụp, Unsplash – tên tác giả)" />
+                        <button class="btn btn-success btn-sm align-self-start">Tải lên</button>
+                        <div class="form-text">Ảnh được nén lại và xóa thông tin EXIF (kể cả vị trí GPS) trước khi lưu. Không dùng ảnh Google Maps, Foody hay Google Images.</div>
+                    </form>
+                    <div class="small text-muted mb-1">Hoặc thêm bằng đường link</div>
+                    <form asp-action="AddImage" asp-route-id="@d.Form.Id" method="post" class="vstack gap-2">
+                        <input class="form-control form-control-sm" name="url" placeholder="https://… (Wikimedia Commons, Unsplash, Pexels)" required />
+                        <div class="d-flex gap-2">
+                            <input class="form-control form-control-sm" name="attribution" placeholder="Ghi nguồn (vd: Wikimedia Commons)" />
+                            <input class="form-control form-control-sm" name="sourceUrl" placeholder="Trang gốc của ảnh" />
+                        </div>
+                        <button class="btn btn-outline-success btn-sm align-self-start">Thêm ảnh</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-danger-subtle">
+                <div class="card-body">
+                    @if (d.IsDeleted)
+                    {
+                        <form asp-action="Restore" asp-route-id="@d.Form.Id" method="post">
+                            <button class="btn btn-outline-success btn-sm">Khôi phục địa điểm</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Delete" asp-route-id="@d.Form.Id" method="post">
+                            <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Ẩn địa điểm này khỏi ứng dụng? (xóa mềm, có thể khôi phục)')">Ẩn địa điểm (xóa mềm)</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        (function () {
+            const latInput = document.getElementById('lat');
+            const lngInput = document.getElementById('lng');
+            const lat = parseFloat(latInput.value.replace(',', '.')) || 16.0;
+            const lng = parseFloat(lngInput.value.replace(',', '.')) || 106.0;
+            const map = L.map('map').setView([lat, lng], @(Model.IsNew ? 6 : 15));
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+            const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+            function set(p) {
+                latInput.value = p.lat.toFixed(6);
+                lngInput.value = p.lng.toFixed(6);
+            }
+            marker.on('dragend', () => set(marker.getLatLng()));
+            map.on('click', e => { marker.setLatLng(e.latlng); set(e.latlng); });
+            [latInput, lngInput].forEach(i => i.addEventListener('change', () => {
+                const p = [parseFloat(latInput.value.replace(',', '.')), parseFloat(lngInput.value.replace(',', '.'))];
+                if (!isNaN(p[0]) && !isNaN(p[1])) { marker.setLatLng(p); map.panTo(p); }
+            }));
+        })();
+    </script>
+}

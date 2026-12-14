@@ -1,0 +1,20 @@
+@model EmptyStateModel
+@* Trạng thái trống có hướng dẫn: biểu tượng, tiêu đề, một câu nói nên làm gì tiếp. *@
+<div class="tv-empty">
+    <div class="tv-empty-icon">
+        @if (Model.Done)
+        {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+        }
+        else
+        {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        }
+    </div>
+    <h3>@Model.Title</h3>
+    @if (Model.Message is not null) { <p>@Model.Message</p> }
+    @if (Model.ActionLabel is not null && Model.ActionUrl is not null)
+    {
+        <a class="btn btn-outline-secondary" href="@Model.ActionUrl">@Model.ActionLabel</a>
+    }
+</div>

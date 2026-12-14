@@ -1,0 +1,18 @@
+{
+  "_note": "Thẻ địa điểm. Dùng cho bộ lọc, sở thích người dùng (TK04) và điểm S1 của gợi ý (AI01). Code dùng trong ánh xạ OSM. Chốt ngày 04/12/2026: bỏ thẻ Homestay – Nhà nghỉ (12) và Khách sạn (13), không hợp với sở thích du lịch của app; địa điểm lưu trú vẫn thuộc danh mục Lưu trú. Không dùng lại id 12, 13.",
+  "tags": [
+    { "id": 1,  "code": "beach",         "name": "Biển",              "displayOrder": 1 },
+    { "id": 2,  "code": "mountain",      "name": "Núi – Đồi",         "displayOrder": 2 },
+    { "id": 3,  "code": "waterfall",     "name": "Thác nước",         "displayOrder": 3 },
+    { "id": 4,  "code": "cave",          "name": "Hang động",         "displayOrder": 4 },
+    { "id": 5,  "code": "national-park", "name": "Vườn quốc gia",     "displayOrder": 5 },
+    { "id": 6,  "code": "religious",     "name": "Chùa – Đền – Nhà thờ", "displayOrder": 6 },
+    { "id": 7,  "code": "museum",        "name": "Bảo tàng",          "displayOrder": 7 },
+    { "id": 8,  "code": "heritage",      "name": "Di tích lịch sử",   "displayOrder": 8 },
+    { "id": 9,  "code": "viewpoint",     "name": "Ngắm cảnh",         "displayOrder": 9 },
+    { "id": 10, "code": "coffee",        "name": "Cà phê",            "displayOrder": 10 },
+    { "id": 11, "code": "local-food",    "name": "Ẩm thực địa phương", "displayOrder": 11 },
+    { "id": 14, "code": "island",        "name": "Đảo – Vịnh",        "displayOrder": 14 },
+    { "id": 15, "code": "landmark",      "name": "Công trình nổi bật", "displayOrder": 15 }
+  ]
+}

@@ -1,0 +1,806 @@
+{
+  "_note": "Bài viết mẫu viết tay (bổ sung cho dữ liệu Bogus), thêm ngày 06/12/2026 từ tourv-seed-sample.json. Tài khoản dùng email <userName>@demo.tourv.local và mật khẩu Seed:Demo:Password, nên lệnh reset-demo xóa luôn. Ảnh: Wikimedia Commons, đã kiểm tra tác giả, giấy phép và kích thước qua API Commons ngày 06/12/2026; liên kết trực tiếp (Special:FilePath, rộng 1024), không tải về. Bài dùng ảnh Commons ghi nguồn ở cuối nội dung. place: SearchName của địa điểm đã duyệt (+ provinceId). interests: mã thẻ trong tags.json. Bài có videoUrl không phải http(s) được bỏ qua cho tới khi điền URL video thật (≤ 60 giây). Ngày 13/12/2026: thêm avatar (khóa trong SeedAvatars.cs, ảnh CC0/phạm vi công cộng, không dùng ảnh chân dung người thật), likes (số lượt thích, 5–20) và comments (câu hỏi của tài khoản khác + trả lời của tác giả; không ghi số tiền cụ thể). Video: đoạn ngắn trên Wikimedia Commons (CC BY-SA 4.0), dùng bản chuyển mã MP4 360p, liên kết trực tiếp, ghi nguồn cuối bài; đã kiểm tra giấy phép và thời lượng qua API Commons ngày 13/12/2026.",
+  "photos": [
+    {
+      "key": "ben-thanh",
+      "file": "Ben_thanh_market,_ward_Bến_Thành,_Quận_1,_TPHCM,_Việt_Nam_-_panoramio.jpg",
+      "width": 3445,
+      "height": 1933,
+      "author": "trungydang",
+      "license": "CC BY 3.0"
+    },
+    {
+      "key": "dinh-doc-lap",
+      "file": "Ho_Chi_Minh_City_-_Independence_Palace.jpg",
+      "width": 4118,
+      "height": 2713,
+      "author": "P. Hughes",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "ngo-mon",
+      "file": "Ngo_Mon_Gate_for_entry_to_the_Imperial_Citadel,_Hue_(31654316702).jpg",
+      "width": 6000,
+      "height": 4000,
+      "author": "shankar s.",
+      "license": "CC BY 2.0"
+    },
+    {
+      "key": "chua-cau",
+      "file": "Chua_Cau_Hoi_An.jpg",
+      "width": 1600,
+      "height": 1200,
+      "author": "Pham Quoc Hung",
+      "license": "Public domain"
+    },
+    {
+      "key": "ho-xuan-huong",
+      "file": "Ho_Xuan_Huong.PNG",
+      "width": 500,
+      "height": 333,
+      "author": "Mai Trung Dung",
+      "license": "Public domain"
+    },
+    {
+      "key": "tra-su",
+      "file": "Rung_tram_TRa_su,_angiang_vietnam_-_panoramio.jpg",
+      "width": 2321,
+      "height": 968,
+      "author": "trungydang",
+      "license": "CC BY 3.0"
+    },
+    {
+      "key": "phu-quoc",
+      "file": "Beautiful_beach_on_Phu_Quoc_island_Vietnam_(39543775721).jpg",
+      "width": 5313,
+      "height": 3542,
+      "author": "dronepicr",
+      "license": "CC BY 2.0"
+    },
+    {
+      "key": "ha-long",
+      "file": "Ha_Long_Bay,_Vietnam,_View_from_above.jpg",
+      "width": 3984,
+      "height": 2656,
+      "author": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "pho-bo",
+      "file": "Pho-Beef-Noodles-2008.jpg",
+      "width": 800,
+      "height": 600,
+      "author": "Kham Tran",
+      "license": "CC BY 3.0"
+    },
+    {
+      "key": "ca-phe-sua-da",
+      "file": "Ca_Phe_Sua_Da.jpg",
+      "width": 1600,
+      "height": 1200,
+      "author": "Clarin",
+      "license": "CC BY 2.5"
+    }
+  ],
+  "users": [
+    {
+      "userName": "minhanh.di",
+      "fullName": "Nguyễn Minh Anh",
+      "bio": "Mê cà phê sáng Sài Gòn và những chuyến đi cuối tuần nhẹ nhàng.",
+      "interests": [
+        "coffee",
+        "local-food",
+        "heritage"
+      ],
+      "avatar": "goi-cuon"
+    },
+    {
+      "userName": "hoangnam.trek",
+      "fullName": "Trần Hoàng Nam",
+      "bio": "Đi để chụp ảnh phong cảnh Việt Nam, thích rừng núi và miền Tây.",
+      "interests": [
+        "national-park",
+        "landmark",
+        "local-food"
+      ],
+      "avatar": "sapa-terraces"
+    },
+    {
+      "userName": "thao.review",
+      "fullName": "Lê Phương Thảo",
+      "bio": "Review thật giá vé, quán ngon và góc chụp đẹp khắp 3 miền.",
+      "interests": [
+        "local-food",
+        "landmark",
+        "coffee"
+      ],
+      "avatar": "vn-food"
+    },
+    {
+      "userName": "quocbao.hue",
+      "fullName": "Phạm Quốc Bảo",
+      "bio": "Người con miền Trung thích khám phá di tích, kiến trúc cổ và ẩm thực cố đô.",
+      "interests": [
+        "heritage",
+        "local-food",
+        "landmark"
+      ],
+      "avatar": "chua-cau"
+    },
+    {
+      "userName": "khanhlinh.sea",
+      "fullName": "Võ Khánh Linh",
+      "bio": "Tín đồ du lịch biển đảo — Phú Quốc, Hạ Long, Nha Trang đi hoài không chán.",
+      "interests": [
+        "beach",
+        "island",
+        "coffee"
+      ],
+      "avatar": "ha-long-1"
+    },
+    {
+      "userName": "tuananh.saigon",
+      "fullName": "Đặng Tuấn Anh",
+      "bio": "Lượn quanh TP.HCM cuối tuần, săn quán phở và cà phê vợt lâu đời.",
+      "interests": [
+        "local-food",
+        "coffee",
+        "heritage"
+      ],
+      "avatar": "banh-xeo"
+    },
+    {
+      "userName": "ngocmai.dalat",
+      "fullName": "Bùi Ngọc Mai",
+      "bio": "Thích không khí se lạnh Đà Lạt và những buổi sáng đi bộ quanh hồ.",
+      "interests": [
+        "national-park",
+        "coffee",
+        "landmark"
+      ],
+      "avatar": "da-lat"
+    },
+    {
+      "userName": "ducduy.mientay",
+      "fullName": "Huỳnh Đức Duy",
+      "bio": "Khám phá An Giang, mùa nước nổi và đặc sản miền Tây Nam Bộ.",
+      "interests": [
+        "national-park",
+        "local-food",
+        "heritage"
+      ],
+      "avatar": "ha-long-9"
+    },
+    {
+      "userName": "thanhtruc.hoian",
+      "fullName": "Đỗ Thanh Trúc",
+      "bio": "Thích phố cổ, đèn lồng và các chuyến du lịch tự túc tiết kiệm.",
+      "interests": [
+        "heritage",
+        "landmark",
+        "coffee"
+      ],
+      "avatar": "hoi-an-lanterns"
+    },
+    {
+      "userName": "giabao.vlog",
+      "fullName": "Lý Gia Bảo",
+      "bio": "Ghi lại hành trình du lịch Việt Nam bằng những thước phim ngắn.",
+      "interests": [
+        "landmark",
+        "national-park",
+        "local-food"
+      ],
+      "avatar": "ha-long-3"
+    }
+  ],
+  "placePhotos": [
+    {
+      "place": "cho ben thanh",
+      "provinceId": 79,
+      "photo": "ben-thanh"
+    },
+    {
+      "place": "dinh doc lap",
+      "provinceId": 79,
+      "photo": "dinh-doc-lap"
+    },
+    {
+      "place": "hoang thanh",
+      "provinceId": 46,
+      "photo": "ngo-mon"
+    },
+    {
+      "place": "chua cau",
+      "provinceId": 48,
+      "photo": "chua-cau"
+    },
+    {
+      "place": "ho xuan huong",
+      "provinceId": 68,
+      "photo": "ho-xuan-huong"
+    },
+    {
+      "place": "kdl rung tram tra su",
+      "provinceId": 91,
+      "photo": "tra-su"
+    },
+    {
+      "place": "dao phu quoc",
+      "provinceId": 91,
+      "photo": "phu-quoc"
+    },
+    {
+      "place": "vinh ha long",
+      "provinceId": 22,
+      "photo": "ha-long"
+    }
+  ],
+  "posts": [
+    {
+      "author": "khanhlinh.sea",
+      "places": [
+        {
+          "place": "cau rong",
+          "provinceId": 48
+        }
+      ],
+      "content": "Tối thứ Bảy, Chủ nhật Cầu Rồng Đà Nẵng phun lửa rồi phun nước, đứng hai bên bờ sông Hàn xem rất rõ. Nên đến sớm tầm 15 phút để chọn chỗ đứng.",
+      "hashtags": [
+        "caurong",
+        "danang",
+        "songhan"
+      ],
+      "weather": {
+        "icon": "02n",
+        "temperature": 26,
+        "description": "Ít mây"
+      },
+      "photos": [],
+      "video": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/37/Dragon_Bridge_breathing_fire.ogv/Dragon_Bridge_breathing_fire.ogv.360p.mpeg4.mov",
+        "durationSeconds": 18,
+        "width": 640,
+        "height": 360,
+        "author": "Christophe95",
+        "license": "CC BY-SA 4.0",
+        "file": "Dragon Bridge breathing fire.ogv"
+      },
+      "likes": 18,
+      "comments": [
+        {
+          "author": "giabao.vlog",
+          "text": "Cầu phun lửa vào khung giờ nào vậy bạn?",
+          "reply": "Mình xem lúc 21h tối thứ Bảy. Bạn nên hỏi lại lịch ở khu vực cầu vì có hôm thay đổi."
+        },
+        {
+          "author": "tuananh.saigon",
+          "text": "Đứng phía đầu rồng hay đuôi rồng thì xem rõ hơn?",
+          "reply": "Đứng phía đầu rồng, gần bờ Đông sông Hàn. Đứng gần quá thì dễ bị nước bắn vào."
+        }
+      ]
+    },
+    {
+      "author": "thanhtruc.hoian",
+      "places": [
+        {
+          "place": "chua cau",
+          "provinceId": 48
+        }
+      ],
+      "content": "Hội An đổ mưa mà phố cổ vẫn đẹp, mái ngói rêu phong ướt nước nhìn rất có không khí. Mùa mưa nhớ mang áo mưa mỏng và giày dép chống trơn.",
+      "hashtags": [
+        "hoian",
+        "phoco",
+        "muamua"
+      ],
+      "weather": {
+        "icon": "10d",
+        "temperature": 25,
+        "description": "Mưa nhẹ"
+      },
+      "photos": [],
+      "video": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fe/Pluvego_en_Hoi_An.webm/Pluvego_en_Hoi_An.webm.360p.mpeg4.mov",
+        "durationSeconds": 45,
+        "width": 480,
+        "height": 360,
+        "author": "RG72",
+        "license": "CC BY-SA 4.0",
+        "file": "Pluvego en Hoi An.webm"
+      },
+      "likes": 11,
+      "comments": [
+        {
+          "author": "ngocmai.dalat",
+          "text": "Mưa vậy có đi thuyền trên sông Hoài được không bạn?",
+          "reply": "Mưa nhỏ thì vẫn có thuyền, mưa to thì các bến thường tạm nghỉ."
+        },
+        {
+          "author": "minhanh.di",
+          "text": "Mùa mưa ở Hội An rơi vào tháng mấy vậy?",
+          "reply": "Mình hay gặp mưa nhiều vào khoảng tháng 9 đến tháng 12. Bạn xem thêm mục Mùa du lịch trong app nhé."
+        }
+      ]
+    },
+    {
+      "author": "quocbao.hue",
+      "places": [
+        {
+          "place": "hoang thanh",
+          "provinceId": 46
+        }
+      ],
+      "content": "Chạy xe một vòng Huế buổi tối, đường quanh Kinh thành lên đèn vàng và khá vắng. Đi chậm thôi vì nhiều đoạn đường nhỏ, ít đèn.",
+      "hashtags": [
+        "hue",
+        "kinhthanh",
+        "demhue"
+      ],
+      "weather": {
+        "icon": "03n",
+        "temperature": 23,
+        "description": "Nhiều mây"
+      },
+      "photos": [],
+      "video": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8d/Nokta_veturado_en_Hue_02.webm/Nokta_veturado_en_Hue_02.webm.360p.mpeg4.mov",
+        "durationSeconds": 20,
+        "width": 640,
+        "height": 360,
+        "author": "RG72",
+        "license": "CC BY-SA 4.0",
+        "file": "Nokta veturado en Hue 02.webm"
+      },
+      "likes": 9,
+      "comments": [
+        {
+          "author": "thao.review",
+          "text": "Buổi tối Đại Nội có mở cửa không bạn?",
+          "reply": "Có những dịp Đại Nội mở cửa buổi tối, bạn xem thông báo ở cổng hoặc trang của khu di tích trước khi đi."
+        },
+        {
+          "author": "hoangnam.trek",
+          "text": "Tối ở Huế đi đâu ăn khuya được?",
+          "reply": "Quanh khu phố đi bộ có nhiều quán mở khuya, bạn mở tab Khám phá lọc Ẩm thực là thấy."
+        }
+      ]
+    },
+    {
+      "author": "hoangnam.trek",
+      "places": [
+        {
+          "place": "vinh ha long",
+          "provinceId": 22
+        }
+      ],
+      "content": "Hải âu bay theo tàu suốt đoạn ra vịnh, quay được một đoạn ngắn khá vui. Ai thích chụp chim nhớ mang ống kính tele và đứng ở boong sau.",
+      "hashtags": [
+        "vinhhalong",
+        "quangninh",
+        "thiennhien"
+      ],
+      "weather": {
+        "icon": "02d",
+        "temperature": 24,
+        "description": "Nắng dịu"
+      },
+      "photos": [],
+      "video": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bc/Birdoj_apud_Halongo%2C_Vjetnamio.webm/Birdoj_apud_Halongo%2C_Vjetnamio.webm.360p.mpeg4.mov",
+        "durationSeconds": 20,
+        "width": 480,
+        "height": 360,
+        "author": "RG72",
+        "license": "CC BY-SA 4.0",
+        "file": "Birdoj apud Halongo, Vjetnamio.webm"
+      },
+      "likes": 7,
+      "comments": [
+        {
+          "author": "khanhlinh.sea",
+          "text": "Có được cho chim ăn trên tàu không bạn?",
+          "reply": "Không nên cho ăn, vừa ảnh hưởng chim vừa làm bẩn vịnh. Mình chỉ đứng xem và quay thôi."
+        },
+        {
+          "author": "ducduy.mientay",
+          "text": "Bạn đi tàu tuyến nào mà gặp nhiều chim vậy?",
+          "reply": "Mình đi tuyến ngắn buổi sáng, ra gần các đảo đá là thấy chim bay theo."
+        }
+      ]
+    },
+    {
+      "author": "minhanh.di",
+      "places": [
+        {
+          "place": "cho ben thanh",
+          "provinceId": 79
+        }
+      ],
+      "content": "Sáng cuối tuần ghé Chợ Bến Thành chụp góc cổng Nam sớm cho đỡ đông. Bên trong khu ẩm thực có bánh bèo, bún riêu khá ổn, nhớ hỏi giá trước khi mua đồ lưu niệm nhé mọi người.",
+      "hashtags": [
+        "chobenthanh",
+        "tphcm",
+        "saigon"
+      ],
+      "weather": {
+        "icon": "01d",
+        "temperature": 31,
+        "description": "Trời quang"
+      },
+      "photos": [
+        "ben-thanh"
+      ],
+      "likes": 14,
+      "comments": [
+        {
+          "author": "thao.review",
+          "text": "Cổng Nam là cổng có tháp đồng hồ đúng không bạn? Mấy giờ thì chợ bắt đầu đông?",
+          "reply": "Đúng rồi bạn, cổng có đồng hồ. Khoảng 9h là đông dần, đi 7h sáng chụp thoải mái."
+        },
+        {
+          "author": "giabao.vlog",
+          "text": "Quanh chợ có chỗ gửi xe máy không bạn?",
+          "reply": "Có bãi gửi xe trên mấy con đường quanh chợ, nhớ lấy vé xe và hỏi giá trước khi gửi nhé."
+        },
+        {
+          "author": "ngocmai.dalat",
+          "text": "Bánh bèo ở quầy nào ngon vậy, chỉ mình với!",
+          "reply": "Mình ăn ở khu ẩm thực phía trong cổng Nam, cứ đi thẳng vào là thấy dãy quầy bánh."
+        }
+      ]
+    },
+    {
+      "author": "tuananh.saigon",
+      "places": [
+        {
+          "place": "dinh doc lap",
+          "provinceId": 79
+        }
+      ],
+      "content": "Đi Dinh Độc Lập lần nào cũng thấy khuôn viên cây xanh cực mát. Nên đi từ 8h sáng để tham quan hết các phòng họp, tầng hầm liên lạc và sân thượng mà không bị nắng gắt.",
+      "hashtags": [
+        "dinhdoclap",
+        "tphcm",
+        "lichsu"
+      ],
+      "weather": {
+        "icon": "02d",
+        "temperature": 30.5,
+        "description": "Ít mây"
+      },
+      "photos": [
+        "dinh-doc-lap"
+      ],
+      "likes": 18,
+      "comments": [
+        {
+          "author": "minhanh.di",
+          "text": "Vé vào Dinh mua ở đâu vậy bạn, có phải đặt trước không?",
+          "reply": "Mua ở quầy vé ngay cổng, giá niêm yết ở đó. Mình không cần đặt trước, cuối tuần thì nên đến sớm."
+        },
+        {
+          "author": "khanhlinh.sea",
+          "text": "Tầng hầm có cho chụp ảnh không bạn?",
+          "reply": "Chụp được, chỉ không dùng đèn flash. Hành lang hơi hẹp nên đi giờ vắng sẽ dễ chụp hơn."
+        }
+      ]
+    },
+    {
+      "author": "quocbao.hue",
+      "places": [
+        {
+          "place": "hoang thanh",
+          "provinceId": 46
+        },
+        {
+          "place": "ngo mon",
+          "provinceId": 46
+        }
+      ],
+      "content": "Ngọ Môn sáng sớm nắng lên vàng rực cực kỳ đẹp. Ai đi Huế nên dành hẳn một buổi sáng cho Đại Nội, mang theo nón và nước vì khuôn viên rất rộng.",
+      "hashtags": [
+        "dainoihue",
+        "hue",
+        "disan"
+      ],
+      "weather": {
+        "icon": "01d",
+        "temperature": 27,
+        "description": "Nắng nhẹ"
+      },
+      "photos": [
+        "ngo-mon"
+      ],
+      "likes": 16,
+      "comments": [
+        {
+          "author": "thanhtruc.hoian",
+          "text": "Đi Đại Nội mất khoảng bao lâu thì hết vậy bạn?",
+          "reply": "Mình đi chậm mất gần 3 tiếng. Nếu chỉ xem các điểm chính thì tầm 2 tiếng."
+        },
+        {
+          "author": "hoangnam.trek",
+          "text": "Góc chụp Ngọ Môn đẹp nhất là đứng chỗ nào bạn?",
+          "reply": "Đứng phía bên kia hồ sen trước cổng, sáng sớm nắng chiếu thẳng vào mặt cổng rất đẹp."
+        },
+        {
+          "author": "thao.review",
+          "text": "Gần Đại Nội có quán bún bò nào ổn không?",
+          "reply": "Có nhiều quán trên các con đường quanh Đại Nội, bạn mở tab Khám phá lọc Ẩm thực gần đó là thấy."
+        }
+      ]
+    },
+    {
+      "author": "thanhtruc.hoian",
+      "places": [
+        {
+          "place": "chua cau",
+          "provinceId": 48
+        }
+      ],
+      "content": "Chiều muộn đi bộ qua Chùa Cầu Hội An ngắm phố cổ lên đèn. Tầm 6h30–7h sáng là lúc vắng nhất để chụp ảnh không dính đông người.",
+      "hashtags": [
+        "chuacau",
+        "hoian",
+        "phoco"
+      ],
+      "weather": {
+        "icon": "02d",
+        "temperature": 28,
+        "description": "Mát mẻ"
+      },
+      "photos": [
+        "chua-cau"
+      ],
+      "likes": 20,
+      "comments": [
+        {
+          "author": "quocbao.hue",
+          "text": "Buổi tối phố cổ có thả đèn hoa đăng không bạn?",
+          "reply": "Có, dọc sông Hoài tối nào cũng có người bán đèn hoa đăng, tầm 18h là bắt đầu lên đèn."
+        },
+        {
+          "author": "minhanh.di",
+          "text": "Vào phố cổ có cần mua vé tham quan không?",
+          "reply": "Đi dạo phố thì không, còn vào các điểm như Chùa Cầu, hội quán thì cần vé tham quan bán ở các quầy trong phố."
+        }
+      ]
+    },
+    {
+      "author": "ngocmai.dalat",
+      "places": [
+        {
+          "place": "ho xuan huong",
+          "provinceId": 68
+        }
+      ],
+      "content": "Đà Lạt sáng nay 17 độ, chạy bộ một vòng Hồ Xuân Hương rồi tạt vào làm ly sữa đậu nành nóng là đúng bài. Không khí trong lành, ít mưa.",
+      "hashtags": [
+        "hoxuanhuong",
+        "dalat",
+        "lamdong"
+      ],
+      "weather": {
+        "icon": "03d",
+        "temperature": 17.5,
+        "description": "Nhiều mây"
+      },
+      "photos": [
+        "ho-xuan-huong"
+      ],
+      "likes": 12,
+      "comments": [
+        {
+          "author": "ducduy.mientay",
+          "text": "Một vòng hồ chạy hết bao lâu vậy bạn?",
+          "reply": "Hồ khoảng 5 km, mình chạy chậm mất chừng 35 phút."
+        },
+        {
+          "author": "thanhtruc.hoian",
+          "text": "Sữa đậu nành nóng mua ở đâu gần hồ vậy?",
+          "reply": "Buổi sáng có nhiều xe đẩy bán quanh khu chợ Đà Lạt, gần hồ lắm."
+        }
+      ]
+    },
+    {
+      "author": "ducduy.mientay",
+      "places": [
+        {
+          "place": "kdl rung tram tra su",
+          "provinceId": 91
+        }
+      ],
+      "content": "Đi xuồng ba lá len giữa thảm bèo xanh mướt ở Rừng tràm Trà Sư mát rượi luôn. Đi tầm tháng 9 đến tháng 11 mùa nước nổi là đẹp nhất, chim cò bay rợp trời.",
+      "hashtags": [
+        "rungtramtrasu",
+        "angiang",
+        "mientay"
+      ],
+      "weather": {
+        "icon": "02d",
+        "temperature": 29,
+        "description": "Nắng nhẹ"
+      },
+      "photos": [
+        "tra-su"
+      ],
+      "likes": 15,
+      "comments": [
+        {
+          "author": "hoangnam.trek",
+          "text": "Từ Châu Đốc vào rừng tràm đi đường nào tiện bạn?",
+          "reply": "Bạn đi theo hướng Tịnh Biên, có biển chỉ dẫn vào Trà Sư. Mở bản đồ trong app xem vị trí cho chắc nhé."
+        },
+        {
+          "author": "khanhlinh.sea",
+          "text": "Đi xuồng có cần đặt trước không?",
+          "reply": "Mình mua vé xuồng ngay tại bến, cuối tuần mùa nước nổi thì nên đến sớm vì hay phải chờ."
+        },
+        {
+          "author": "tuananh.saigon",
+          "text": "Trong khu có chỗ ăn trưa không bạn?",
+          "reply": "Có quán bán đồ ăn miền Tây gần bến xuồng, cá linh mùa nước nổi ngon lắm."
+        }
+      ]
+    },
+    {
+      "author": "khanhlinh.sea",
+      "places": [
+        {
+          "place": "dao phu quoc",
+          "provinceId": 91
+        }
+      ],
+      "content": "Biển Phú Quốc mùa khô nước trong vắt nhìn thấy đáy, sóng êm cực hợp để tắm biển và ngắm hoàng hôn. Nhớ xem dự báo thời tiết trước khi đặt tour cano đi đảo nhé.",
+      "hashtags": [
+        "phuquoc",
+        "biendao",
+        "angiang"
+      ],
+      "weather": {
+        "icon": "01d",
+        "temperature": 30,
+        "description": "Nắng đẹp"
+      },
+      "photos": [
+        "phu-quoc"
+      ],
+      "likes": 19,
+      "comments": [
+        {
+          "author": "thanhtruc.hoian",
+          "text": "Bãi nào ngắm hoàng hôn đẹp nhất vậy bạn?",
+          "reply": "Mình thích các bãi bên bờ Tây đảo, tầm 17h30 ra là vừa."
+        },
+        {
+          "author": "giabao.vlog",
+          "text": "Tháng mấy thì biển êm nhất để đi cano bạn?",
+          "reply": "Mình đi mùa khô, khoảng tháng 11 đến tháng 4 biển êm. Bạn xem thêm mục Mùa du lịch trong app nhé."
+        }
+      ]
+    },
+    {
+      "author": "hoangnam.trek",
+      "places": [
+        {
+          "place": "vinh ha long",
+          "provinceId": 22
+        }
+      ],
+      "content": "Ngắm Vịnh Hạ Long từ trên cao mới thấy hết độ hùng vĩ của hàng nghìn đảo đá vôi. Đi tàu tuyến 6 tiếng là vừa đủ ghé hang Sửng Sốt và đảo Ti Tốp.",
+      "hashtags": [
+        "vinhhalong",
+        "quangninh",
+        "disan"
+      ],
+      "weather": {
+        "icon": "02d",
+        "temperature": 24,
+        "description": "Nắng dịu"
+      },
+      "photos": [
+        "ha-long"
+      ],
+      "likes": 17,
+      "comments": [
+        {
+          "author": "ngocmai.dalat",
+          "text": "Tàu 6 tiếng xuất phát ở bến nào vậy bạn?",
+          "reply": "Mình đi từ cảng tàu khách quốc tế Tuần Châu, nhớ mang theo giấy tờ tùy thân."
+        },
+        {
+          "author": "thao.review",
+          "text": "Hang Sửng Sốt leo có mệt không?",
+          "reply": "Có một đoạn bậc thang hơi dốc nhưng ổn, đi giày đế bám là được."
+        },
+        {
+          "author": "quocbao.hue",
+          "text": "Ảnh từ trên cao chụp ở đâu vậy?",
+          "reply": "Ảnh này của tác giả trên Wikimedia Commons, có ghi nguồn cuối bài. Mình thì leo lên đỉnh đảo Ti Tốp, nhìn xuống cũng gần giống vậy."
+        }
+      ]
+    },
+    {
+      "author": "thao.review",
+      "places": [
+        {
+          "place": "cho ben thanh",
+          "provinceId": 79
+        }
+      ],
+      "content": "Combo buổi sáng chuẩn vị Sài Gòn: một ly cà phê sữa đá đậm đặc và tô phở bò nóng hổi gần khu trung tâm Quận 1. Giá dao động tầm 50k–70k, ăn no tới trưa.",
+      "hashtags": [
+        "amthuc",
+        "phobo",
+        "caphesuada",
+        "tphcm"
+      ],
+      "weather": {
+        "icon": "01d",
+        "temperature": 29.5,
+        "description": "Trời quang"
+      },
+      "photos": [
+        "pho-bo",
+        "ca-phe-sua-da"
+      ],
+      "likes": 13,
+      "comments": [
+        {
+          "author": "tuananh.saigon",
+          "text": "Quán phở đó tên gì vậy bạn, cho mình xin địa chỉ với.",
+          "reply": "Mình gắn địa điểm khu Chợ Bến Thành ở bài, quanh đó có nhiều quán, bạn xem bảng giá cộng đồng trên app để so giá."
+        },
+        {
+          "author": "minhanh.di",
+          "text": "Cà phê sữa đá ở đây pha phin hay pha máy vậy?",
+          "reply": "Pha phin truyền thống, đậm và ít ngọt hơn mình nghĩ."
+        }
+      ]
+    },
+    {
+      "author": "giabao.vlog",
+      "places": [
+        {
+          "place": "vinh ha long",
+          "provinceId": 22
+        }
+      ],
+      "content": "Chiều trên Vịnh Hạ Long, mặt nước lặng và các đảo đá vôi nối nhau tới tận chân trời. Đi tàu buổi chiều thì nhớ đứng ở boong sau để quay cảnh hoàng hôn.",
+      "hashtags": [
+        "vlogdulich",
+        "vietnam",
+        "tourv"
+      ],
+      "weather": {
+        "icon": "02d",
+        "temperature": 25,
+        "description": "Ít mây"
+      },
+      "photos": [],
+      "video": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/be/Ha_Long_Bay%2C_Vietnam_-_Dec_2024.webm/Ha_Long_Bay%2C_Vietnam_-_Dec_2024.webm.360p.mpeg4.mov",
+        "durationSeconds": 16,
+        "width": 640,
+        "height": 360,
+        "author": "പയ്യൻ",
+        "license": "CC BY-SA 4.0",
+        "file": "Ha Long Bay, Vietnam - Dec 2024.webm"
+      },
+      "likes": 9,
+      "comments": [
+        {
+          "author": "hoangnam.trek",
+          "text": "Bạn quay bằng điện thoại hay máy ảnh vậy?",
+          "reply": "Mình quay bằng điện thoại, có gậy chống rung cho đỡ lắc."
+        },
+        {
+          "author": "khanhlinh.sea",
+          "text": "Buổi chiều trên vịnh có lạnh không bạn?",
+          "reply": "Mùa này chiều hơi se, mang thêm áo khoác mỏng là vừa."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+@model HotlineFormViewModel
+@using TourV.Domain.Safety
+@{
+    ViewData["Title"] = Model.IsNew ? "Thêm số khẩn cấp" : "Sửa số khẩn cấp";
+    var f = Model.Form;
+}
+
+<a asp-action="Index" class="small text-decoration-none">‹ Danh bạ khẩn cấp</a>
+<h1 class="h3 mt-2 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@f.Id">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <div class="mb-3">
+                <label asp-for="Form.Name" class="form-label">Tên</label>
+                <input asp-for="Form.Name" class="form-control" maxlength="200" placeholder="vd: Đường dây nóng du lịch tỉnh …" />
+                <span asp-validation-for="Form.Name" class="text-danger small"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Form.Number" class="form-label">Số điện thoại</label>
+                    <input asp-for="Form.Number" class="form-control" maxlength="20" inputmode="tel" />
+                    <span asp-validation-for="Form.Number" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Form.Type" class="form-label">Loại</label>
+                    <select asp-for="Form.Type" class="form-select">
+                        @foreach (var t in Enum.GetValues<HotlineType>())
+                        {
+                            <option value="@t" selected="@(f.Type == t)">@AdminText.HotlineTypeText(t)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.Type" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.ProvinceId" class="form-label">Tỉnh/thành</label>
+                <select asp-for="Form.ProvinceId" class="form-select">
+                    <option value="">— Không gắn tỉnh (số quốc gia) —</option>
+                    @foreach (var p in Model.Provinces)
+                    {
+                        <option value="@p.Id" selected="@(f.ProvinceId == p.Id)">@p.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="Form.ProvinceId" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Form.SourceUrl" class="form-label">Nguồn chính thức (đường dẫn)</label>
+                <input asp-for="Form.SourceUrl" class="form-control" maxlength="500" placeholder="https://…" />
+                <span asp-validation-for="Form.SourceUrl" class="text-danger small"></span>
+                <div class="form-text">Trang của cơ quan nhà nước hoặc văn bản công bố số này.</div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="Form.DisplayOrder" class="form-label">Thứ tự hiển thị</label>
+                    <input asp-for="Form.DisplayOrder" class="form-control" type="number" min="0" max="1000" />
+                    <span asp-validation-for="Form.DisplayOrder" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8 d-flex flex-column justify-content-end">
+                    <div class="form-check">
+                        <input asp-for="Form.IsActive" class="form-check-input" />
+                        <label asp-for="Form.IsActive" class="form-check-label">Hiển thị trong danh bạ</label>
+                    </div>
+                    <div class="form-check">
+                        <input asp-for="Form.MarkVerified" class="form-check-input" />
+                        <label asp-for="Form.MarkVerified" class="form-check-label">Tôi vừa kiểm tra số này với nguồn chính thức</label>
+                    </div>
+                </div>
+            </div>
+            @if (!Model.IsNew)
+            {
+                <p class="small text-muted">
+                    Kiểm tra lần cuối: @(f.VerifiedAt is { } v ? AdminText.Local(v) : "chưa kiểm tra").
+                    Đổi số mà không đánh dấu “vừa kiểm tra” sẽ xóa ngày kiểm tra.
+                </p>
+            }
+            <button type="submit" class="btn btn-success">Lưu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+        </form>
+    </div>
+    <div class="col-lg-5 mt-4 mt-lg-0">
+        <div class="alert alert-light border small">
+            Thứ tự trong ứng dụng: 112 luôn đứng đầu → các số khẩn cấp quốc gia khác → đường dây nóng du lịch của tỉnh → 5 cơ sở hỗ trợ gần nhất (từ OpenStreetMap).
+            Người dùng chỉ được mở trình quay số với số điền sẵn, ứng dụng không tự gọi.
+        </div>
+    </div>
+</div>

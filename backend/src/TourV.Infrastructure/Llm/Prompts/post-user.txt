@@ -1,0 +1,7 @@
+DANH SÁCH ĐỊA ĐIỂM (tên, loại hình, tỉnh/thành – đặc điểm; dòng "Thông tin" là sự thật duy nhất được dùng):
+{{places}}
+
+GHI CHÚ CỦA NGƯỜI DÙNG:
+{{draft}}
+
+Hãy viết gợi ý bài đăng theo đúng cấu trúc JSON đã nêu.

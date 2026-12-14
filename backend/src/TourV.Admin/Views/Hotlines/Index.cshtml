@@ -1,0 +1,130 @@
+@model HotlineListViewModel
+@using TourV.Domain.Safety
+@{
+    ViewData["Title"] = "Danh bạ khẩn cấp";
+    var o = Model.Overview;
+    var q = Model.Query;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0">Danh bạ khẩn cấp</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-warning" asp-action="Reports">Báo số sai <span class="badge text-bg-warning">@o.PendingReports</span></a>
+        <a class="btn btn-success" asp-action="Create">+ Thêm số</a>
+    </div>
+</div>
+<p class="text-muted small">
+    Ứng dụng không viết cứng số điện thoại: danh bạ lấy từ đây, đồng bộ theo phiên bản (hiện tại
+    <strong>v@(o.Version)</strong>@(o.VersionUpdatedAt is { } u ? $", cập nhật {AdminText.Local(u)}" : "")) và lưu trên máy để dùng khi mất mạng.
+    Mỗi thay đổi tăng phiên bản. Chỉ nhập số có nguồn chính thức.
+</p>
+
+@if (o.NeedsReview > 0)
+{
+    <div class="alert alert-warning py-2">
+        <strong>@o.NeedsReview</strong> số chưa được kiểm tra lại trong 6 tháng.
+        <a asp-action="Index" asp-route-NeedsReviewOnly="true" class="alert-link">Xem các số này</a>
+    </div>
+}
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-6 col-md-3">
+        <label class="form-label small mb-1" for="type">Loại</label>
+        <select class="form-select" id="type" name="Type">
+            <option value="">Tất cả</option>
+            @foreach (var t in Enum.GetValues<HotlineType>())
+            {
+                <option value="@t" selected="@(q.Type == t)">@AdminText.HotlineTypeText(t)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <label class="form-label small mb-1" for="province">Tỉnh/thành</label>
+        <select class="form-select" id="province" name="ProvinceId">
+            <option value="">Tất cả</option>
+            @foreach (var p in Model.Provinces)
+            {
+                <option value="@p.Id" selected="@(q.ProvinceId == p.Id)">@p.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="NeedsReviewOnly" value="true" id="review" checked="@q.NeedsReviewOnly" />
+            <label class="form-check-label small" for="review">Chỉ số cần kiểm tra lại</label>
+        </div>
+        <div class="form-check">
+            @* The checkbox comes first: MVC binds the first value, so a ticked box sends "true" before the hidden "false". *@
+            <input class="form-check-input" type="checkbox" name="IncludeInactive" value="true" id="inactive" checked="@q.IncludeInactive" />
+            <input type="hidden" name="IncludeInactive" value="false" />
+            <label class="form-check-label small" for="inactive">Gồm cả số đã ẩn</label>
+        </div>
+    </div>
+    <div class="col-12 col-md-2 d-grid">
+        <button class="btn btn-outline-success" type="submit">Lọc</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+        <tr>
+            <th>Tên</th>
+            <th>Số</th>
+            <th>Loại</th>
+            <th>Tỉnh/thành</th>
+            <th>Kiểm tra lần cuối</th>
+            <th class="text-end">Thứ tự</th>
+            <th class="text-end">Báo sai</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @if (o.Items.Count == 0)
+        {
+            <tr><td colspan="8"><partial name="_EmptyState" model="@(new EmptyStateModel("Không có số nào khớp bộ lọc", "Thử chọn tỉnh khác hoặc bỏ bộ lọc."))" /></td></tr>
+        }
+        @foreach (var h in o.Items)
+        {
+            <tr class="@(h.IsActive ? "" : "table-secondary")">
+                <td>
+                    <a asp-action="Edit" asp-route-id="@h.Id" class="fw-semibold text-decoration-none">@h.Name</a>
+                    @if (!h.IsActive) { <span class="badge text-bg-dark ms-1">Đã ẩn</span> }
+                    @if (h.SourceUrl is not null)
+                    {
+                        <div class="small"><a href="@h.SourceUrl" target="_blank" rel="noopener noreferrer">Nguồn</a></div>
+                    }
+                    else
+                    {
+                        <div class="small text-danger">Chưa có nguồn</div>
+                    }
+                </td>
+                <td class="fw-semibold text-nowrap">@h.Number</td>
+                <td class="small">@AdminText.HotlineTypeText(h.Type)</td>
+                <td class="small">@(h.ProvinceName ?? "—")</td>
+                <td class="small text-nowrap">
+                    @(h.VerifiedAt is { } v ? AdminText.Day(v) : "Chưa kiểm tra")
+                    @if (h.NeedsReview) { <span class="badge text-bg-warning ms-1">Cần kiểm tra</span> }
+                </td>
+                <td class="text-end">@h.DisplayOrder</td>
+                <td class="text-end">@(h.PendingReports > 0 ? Html.Raw($"<a class=\"badge text-bg-warning text-decoration-none\" href=\"{Url.Action("Reports")}\">{h.PendingReports}</a>") : "0")</td>
+                <td class="text-nowrap text-end">
+                    @if (h.IsActive)
+                    {
+                        <form asp-action="Verify" asp-route-id="@h.Id" method="post" class="d-inline">
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button class="btn btn-sm btn-outline-success" title="Tôi vừa kiểm tra số này với nguồn chính thức">Đã kiểm tra</button>
+                        </form>
+                    }
+                    <form asp-action="SetActive" asp-route-id="@h.Id" method="post" class="d-inline">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <input type="hidden" name="active" value="@(h.IsActive ? "false" : "true")" />
+                        <button class="btn btn-sm btn-outline-secondary">@(h.IsActive ? "Ẩn" : "Hiện")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

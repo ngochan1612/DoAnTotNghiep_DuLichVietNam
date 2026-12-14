@@ -1,0 +1,95 @@
+@model UserListViewModel
+@using TourV.Application.Admin
+@{
+    ViewData["Title"] = "Người dùng";
+    var q = Model.Query;
+    var r = Model.Result;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<h1 class="h3 mb-3">Người dùng</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-5">
+        <label class="form-label small mb-1" for="q">Tên, email hoặc Id</label>
+        <input class="form-control" id="q" name="Q" value="@q.Q" placeholder="vd: nguyen van a" />
+    </div>
+    <div class="col-8 col-md-3">
+        <label class="form-label small mb-1" for="filter">Lọc</label>
+        <select class="form-select" id="filter" name="Filter">
+            @foreach (var f in Enum.GetValues<AdminUserFilter>())
+            {
+                <option value="@f" selected="@(q.Filter == f)">@AdminText.UserFilter(f)</option>
+            }
+        </select>
+    </div>
+    <div class="col-4 col-md-2 d-grid">
+        <button class="btn btn-outline-success" type="submit">Tìm</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+        <tr>
+            <th>Người dùng</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Bài viết</th>
+            <th class="text-end">Check-in</th>
+            <th class="text-end">Bị báo cáo</th>
+            <th class="text-end">Cảnh báo</th>
+            <th>Tham gia</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @if (r.Items.Count == 0)
+        {
+            <tr><td colspan="8"><partial name="_EmptyState" model="@(new EmptyStateModel("Không có người dùng nào", "Thử tìm bằng email hoặc tên khác."))" /></td></tr>
+        }
+        @foreach (var u in r.Items)
+        {
+            <tr class="@(u.IsDeleted ? "table-secondary" : "")">
+                <td>
+                    <a asp-action="Details" asp-route-id="@u.Id" class="fw-semibold text-decoration-none">@(u.IsDeleted ? TourV.Domain.Users.User.DeletedDisplayName : u.FullName)</a>
+                    <div class="small text-muted">@(u.IsDeleted ? "—" : u.Email)</div>
+                </td>
+                <td>
+                    @if (u.IsAdmin) { <span class="badge text-bg-primary">Quản trị</span> }
+                    @if (u.IsLocked) { <span class="badge text-bg-danger">Đã khóa</span> }
+                    @if (u.IsDeleted) { <span class="badge text-bg-dark">Đã xóa</span> }
+                    else if (!u.EmailConfirmed) { <span class="badge text-bg-warning">Chưa xác thực</span> }
+                    @if (!u.IsAdmin && !u.IsLocked && !u.IsDeleted && u.EmailConfirmed) { <span class="badge text-bg-success">Hoạt động</span> }
+                </td>
+                <td class="text-end">@u.Posts</td>
+                <td class="text-end">@u.CheckIns</td>
+                <td class="text-end">@(u.ReportsAgainst > 0 ? Html.Raw($"<span class=\"badge text-bg-warning\">{u.ReportsAgainst}</span>") : "0")</td>
+                <td class="text-end">@(u.Warnings > 0 ? Html.Raw($"<span class=\"badge text-bg-warning\">{u.Warnings}</span>") : "0")</td>
+                <td class="small text-nowrap">@AdminText.Day(u.CreatedAt)</td>
+                <td class="text-nowrap text-end">
+                    @if (!u.IsDeleted && !u.IsAdmin)
+                    {
+                        if (u.IsLocked)
+                        {
+                            <form asp-action="Unlock" asp-route-id="@u.Id" method="post" class="d-inline">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button class="btn btn-sm btn-outline-success">Mở khóa</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="Lock" asp-route-id="@u.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Khóa tài khoản này? Người dùng sẽ bị đăng xuất khỏi mọi thiết bị.');">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button class="btn btn-sm btn-outline-danger">Khóa</button>
+                            </form>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pager" model="@(new PagerModel(r.Page, r.Size, r.Total, p => Url.Action("Index", new { q.Q, q.Filter, Page = p, q.Size })!, "người dùng"))" />

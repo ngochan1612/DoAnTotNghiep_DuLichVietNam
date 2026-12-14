@@ -1,0 +1,67 @@
+/* TourV design tokens (docs/quy-chuan-giao-dien.md, chốt 12/12/2026).
+   ĐỔI GIAO DIỆN CHỈ Ở FILE NÀY: mọi linh kiện trong tourv-components.css đọc các biến bên dưới. */
+@font-face { font-family: "Be Vietnam Pro"; src: url("../fonts/BeVietnamPro-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../fonts/BeVietnamPro-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../fonts/BeVietnamPro-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/BricolageGrotesque-Variable.ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  /* 3 màu chính */
+  --tv-bg: #F9FBF8;          /* nền chủ đạo */
+  --tv-surface: #FFFFFF;     /* bề mặt thẻ */
+  --tv-accent: #2E7D32;      /* màu nhấn duy nhất */
+  /* phụ trợ (chữ, viền, trạng thái) */
+  --tv-accent-strong: #1B5E20;
+  --tv-accent-soft: #F1F8E9;
+  --tv-ink: #1E2A26;
+  --tv-ink-2: #5C6B66;
+  --tv-border: #E3EBE1;
+  --tv-danger: #C62828;
+  --tv-warning: #B45309;
+  --tv-danger-soft: #FDECEA;
+  --tv-warning-soft: #FDF3E7;
+  --tv-skeleton: #E8EEE6;
+
+  /* font */
+  --tv-font-heading: "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif;
+  --tv-font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* khoảng cách: lưới 4 px */
+  --tv-space-1: 4px; --tv-space-2: 8px; --tv-space-3: 12px; --tv-space-4: 16px;
+  --tv-space-5: 24px; --tv-space-6: 32px; --tv-space-7: 48px;
+
+  /* bo góc */
+  --tv-radius-s: 8px; --tv-radius-m: 12px; --tv-radius-l: 20px; --tv-radius-xl: 28px; --tv-radius-full: 999px;
+
+  /* đổ bóng: ngả màu mực ấm */
+  --tv-shadow-1: 0 1px 2px rgba(30, 42, 38, .06);
+  --tv-shadow-2: 0 4px 12px rgba(30, 42, 38, .08);
+  --tv-shadow-3: 0 12px 32px rgba(30, 42, 38, .12);
+
+  /* chuyển động: chỉ transform/opacity để giữ 60 fps */
+  --tv-ease: cubic-bezier(.2, .8, .2, 1);
+  --tv-fast: 120ms; --tv-base: 200ms; --tv-slow: 320ms;
+
+  /* kích thước chạm tối thiểu */
+  --tv-touch: 44px;
+  --tv-bottom-bar: 64px;
+
+  /* Bootstrap đọc từ token TourV */
+  --bs-body-bg: var(--tv-bg);
+  --bs-body-color: var(--tv-ink);
+  --bs-body-font-family: var(--tv-font-body);
+  --bs-secondary-color: var(--tv-ink-2);
+  --bs-border-color: var(--tv-border);
+  --bs-border-radius: var(--tv-radius-m);
+  --bs-border-radius-sm: var(--tv-radius-s);
+  --bs-border-radius-lg: var(--tv-radius-l);
+  --bs-link-color: var(--tv-accent);
+  --bs-link-color-rgb: 46, 125, 50;
+  --bs-link-hover-color: var(--tv-accent-strong);
+  --bs-success: var(--tv-accent);
+  --bs-success-rgb: 46, 125, 50;
+  --bs-primary: var(--tv-accent);
+  --bs-primary-rgb: 46, 125, 50;
+  --bs-danger-rgb: 198, 40, 40;
+  --bs-focus-ring-color: rgba(46, 125, 50, .25);
+}

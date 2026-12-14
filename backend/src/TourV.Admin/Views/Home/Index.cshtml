@@ -1,0 +1,249 @@
+﻿@model TourV.Application.Admin.DashboardDto
+@using TourV.Application.Admin
+@{
+    ViewData["Title"] = "Tổng quan";
+    var q = Model.Queues;
+    var sos = Model.Sos;
+    var ai = Model.Ai;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Tổng quan</h1>
+    <div class="btn-group tv-period" role="group" aria-label="Khoảng thời gian">
+        @foreach (var d in AdminDashboardService.AllowedDays)
+        {
+            <a class="btn btn-sm @(d == Model.Days ? "btn-success" : "btn-outline-success")" asp-action="Index" asp-route-days="@d">@d ngày</a>
+        }
+    </div>
+</div>
+
+@* Tầng 1: việc cần làm ngay + 4 số chính. Tầng 2: xu hướng. Tầng 3: chi tiết (SOS, AI, xếp hạng). *@
+@{
+    var queues = new (string Label, int Count, string Controller, string Action, object? Route)[]
+    {
+        ("Báo cáo vi phạm", q.Reports, "Moderation", "Index", null),
+        ("Báo giá bất thường", q.Prices, "Moderation", "Prices", null),
+        ("Đề xuất địa điểm", q.Places, "Places", "Pending", null),
+        ("Báo sai thông tin địa điểm", q.PlaceInfoReports, "Moderation", "PlaceInfo", null),
+        ("Báo số điện thoại sai", q.HotlineReports, "Hotlines", "Reports", null),
+        ("Số chưa kiểm tra lại > 6 tháng", q.HotlinesToReview, "Hotlines", "Index", new { NeedsReviewOnly = true }),
+    };
+    var pending = queues.Where(x => x.Count > 0).ToList();
+    var kpis = new (string Label, int Total, int? New)[]
+    {
+        ("Người dùng", Model.Users, Model.NewUsers),
+        ("Bài viết", Model.Posts, Model.NewPosts),
+        ("Check-in", Model.CheckIns, Model.NewCheckIns),
+        ("Địa điểm du lịch", Model.Places, null),
+    };
+    var minor = new (string Label, int Total)[] { ("Đánh giá", Model.Reviews), ("Báo giá đã duyệt", Model.PriceReports) };
+}
+
+<div class="row g-3 tv-section">
+    <div class="col-lg-5">
+        <div class="card h-100"><div class="card-body">
+            <div class="d-flex align-items-baseline justify-content-between mb-2">
+                <h2 class="h6 mb-0">Việc cần xử lý</h2>
+                <span class="small text-muted">@(pending.Count == 0 ? "" : $"{pending.Sum(x => x.Count):N0} mục")</span>
+            </div>
+            @if (sos.Open > 0)
+            {
+                <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mb-2 tv-sos-alert" role="alert">
+                    <strong>@sos.Open SOS đang mở</strong><span class="small">· chỉ số liệu tổng hợp, không có vị trí</span>
+                </div>
+            }
+            @if (pending.Count == 0)
+            {
+                <div class="tv-empty py-4">
+                    <div class="tv-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
+                    <h3>Đã xử lý hết</h3>
+                    <p class="mb-0">Không có báo cáo, báo giá hay đề xuất nào đang chờ.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="tv-todo">
+                    @foreach (var item in pending.OrderByDescending(x => x.Count))
+                    {
+                        <li><a href="@Url.Action(item.Action, item.Controller, item.Route)">
+                            <span class="tv-todo-count">@item.Count</span><span>@item.Label</span><span class="tv-todo-chevron" aria-hidden="true">›</span>
+                        </a></li>
+                    }
+                </ul>
+            }
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="row g-3 h-100">
+            @foreach (var k in kpis)
+            {
+                <div class="col-6">
+                    <div class="card h-100"><div class="card-body">
+                        <p class="tv-kpi-label">@k.Label</p>
+                        <p class="tv-kpi-value" data-count="@k.Total">@k.Total.ToString("N0")</p>
+                        @if (k.New is { } n)
+                        {
+                            <span class="tv-kpi-delta">+@n.ToString("N0") trong @Model.Days ngày</span>
+                        }
+                        else
+                        {
+                            <span class="small text-muted">tổng hiện có</span>
+                        }
+                    </div></div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6">Hoạt động theo ngày</h2>
+            <div class="chart-box" style="height: 280px">
+                <span class="tv-skeleton tv-skeleton-chart" aria-hidden="true"></span>
+                    <canvas id="chart-daily" aria-label="Biểu đồ người dùng mới, bài viết và check-in theo ngày" role="img"></canvas>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6">Địa điểm theo danh mục</h2>
+            <p class="small text-muted mb-2">@string.Join(" · ", minor.Select(m => $"{m.Label}: {m.Total:N0}"))</p>
+            @if (Model.PlacesByCategory.Count == 0)
+            {
+                <p class="text-muted small mb-0">Chưa có địa điểm.</p>
+            }
+            else
+            {
+                <div class="chart-box" style="height: 300px">
+                    <span class="tv-skeleton tv-skeleton-chart" aria-hidden="true"></span>
+                    <canvas id="chart-categories" aria-label="Biểu đồ địa điểm theo danh mục" role="img"></canvas>
+                </div>
+            }
+        </div></div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6">Tỉnh/thành có nhiều check-in nhất (@Model.Days ngày)</h2>
+            @if (Model.TopProvinces.Count == 0)
+            {
+                <p class="text-muted small mb-0">Chưa có check-in trong khoảng này.</p>
+            }
+            else
+            {
+                <div class="chart-box" style="height: @(60 + 28 * Model.TopProvinces.Count)px">
+                    <span class="tv-skeleton tv-skeleton-chart" aria-hidden="true"></span>
+                    <canvas id="chart-provinces" aria-label="Biểu đồ check-in theo tỉnh" role="img"></canvas>
+                </div>
+            }
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6">Địa điểm được check-in nhiều nhất (@Model.Days ngày)</h2>
+            @if (Model.TopPlaces.Count == 0)
+            {
+                <p class="text-muted small mb-0">Chưa có check-in trong khoảng này.</p>
+            }
+            else
+            {
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>#</th><th>Địa điểm</th><th>Tỉnh/thành</th><th class="text-end">Check-in</th></tr></thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.TopPlaces.Count; i++)
+                    {
+                        var p = Model.TopPlaces[i];
+                        <tr><td class="text-muted">@(i + 1)</td><td>@p.Name</td><td class="small">@(p.Detail ?? "—")</td><td class="text-end">@p.Count</td></tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div></div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6">SOS (@Model.Days ngày)</h2>
+            <div class="row row-cols-2 row-cols-sm-4 g-2 small">
+                <div><div class="text-muted">Tổng</div><div class="fs-5 fw-semibold">@sos.Total</div></div>
+                <div><div class="text-muted">Đang mở</div><div class="fs-5 fw-semibold @(sos.Open > 0 ? "text-danger" : "")">@sos.Open</div></div>
+                <div><div class="text-muted">Đã an toàn</div><div class="fs-5 fw-semibold">@sos.Resolved</div></div>
+                <div><div class="text-muted">Tự kết thúc (60 phút)</div><div class="fs-5 fw-semibold">@sos.Expired</div></div>
+                <div><div class="text-muted">Đã hủy</div><div class="fs-5 fw-semibold">@sos.Cancelled</div></div>
+                <div><div class="text-muted">Gửi khi mất mạng</div><div class="fs-5 fw-semibold">@sos.SentOffline</div></div>
+                <div><div class="text-muted">Có người xác nhận</div><div class="fs-5 fw-semibold">@sos.Acknowledged</div></div>
+                <div><div class="text-muted">Xác nhận sau (TB)</div><div class="fs-5 fw-semibold">@(sos.AverageAckMinutes is { } m ? $"{m:0.#} phút" : "—")</div></div>
+            </div>
+            <p class="text-muted small mt-3 mb-0">Chỉ hiển thị số liệu tổng hợp. Quản trị viên không xem được vị trí trong SOS.</p>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6">Lịch trình AI (@Model.Days ngày)</h2>
+            @if (ai.Requests == 0)
+            {
+                <p class="text-muted small mb-0">Chưa có lượt gọi AI trong khoảng này.</p>
+            }
+            else
+            {
+                <div class="row row-cols-2 row-cols-sm-3 g-2 small">
+                    <div><div class="text-muted">Lượt gọi</div><div class="fs-5 fw-semibold">@ai.Requests</div></div>
+                    <div><div class="text-muted">Thành công</div><div class="fs-5 fw-semibold">@ai.SuccessRate%</div></div>
+                    <div><div class="text-muted">JSON hợp lệ ngay lần đầu</div><div class="fs-5 fw-semibold">@ai.JsonValidFirstTryRate%</div></div>
+                    <div><div class="text-muted">Phản hồi TB</div><div class="fs-5 fw-semibold">@(((ai.AverageLatencyMs ?? 0) / 1000.0).ToString("0.0")) s</div></div>
+                    <div><div class="text-muted">P95</div><div class="fs-5 fw-semibold">@(((ai.P95LatencyMs ?? 0) / 1000.0).ToString("0.0")) s</div></div>
+                    <div><div class="text-muted">placeId bị loại</div><div class="fs-5 fw-semibold">@ai.ItemsRemoved</div></div>
+                </div>
+            }
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script>
+        TourV.chartsReady(function () {
+            const data = @Json.Serialize(new
+            {
+                daily = Model.Daily.Select(d => new { d = d.Date.ToString("dd/MM"), u = d.NewUsers, p = d.Posts, c = d.CheckIns }),
+                provinces = Model.TopProvinces.Select(p => new { n = p.Name, c = p.Count }),
+                categories = Model.PlacesByCategory.Select(c => new { n = c.Name, c = c.Count }),
+            });
+            const green = '#2E7D32', teal = '#81C784', orange = '#5C6B66';
+            Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+            Chart.defaults.color = '#5C6B66';
+            Chart.defaults.borderColor = '#E3EBE1';
+            Chart.defaults.maintainAspectRatio = false; // each canvas fills its .chart-box
+            new Chart(document.getElementById('chart-daily'), {
+                type: 'line',
+                data: {
+                    labels: data.daily.map(x => x.d),
+                    datasets: [
+                        { label: 'Người dùng mới', data: data.daily.map(x => x.u), borderColor: orange, backgroundColor: orange, tension: 0.3 },
+                        { label: 'Bài viết', data: data.daily.map(x => x.p), borderColor: teal, backgroundColor: teal, tension: 0.3 },
+                        { label: 'Check-in', data: data.daily.map(x => x.c), borderColor: green, backgroundColor: green, tension: 0.3 },
+                    ],
+                },
+                options: { interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+            });
+            const provinces = document.getElementById('chart-provinces');
+            if (provinces) new Chart(provinces, {
+                type: 'bar',
+                data: { labels: data.provinces.map(x => x.n), datasets: [{ label: 'Check-in', data: data.provinces.map(x => x.c), backgroundColor: green }] },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } },
+            });
+            const categories = document.getElementById('chart-categories');
+            if (categories) new Chart(categories, {
+                type: 'doughnut',
+                data: {
+                    labels: data.categories.map(x => x.n),
+                    datasets: [{ data: data.categories.map(x => x.c),
+                        backgroundColor: ['#1B5E20', '#2E7D32', '#43A047', '#66BB6A', '#81C784', '#A5D6A7', '#C8E6C9', '#5C6B66', '#90A4AE', '#CFD8DC'] }],
+                },
+                options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } },
+            });
+        });
+    </script>
+}

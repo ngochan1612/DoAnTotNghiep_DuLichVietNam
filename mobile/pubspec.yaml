@@ -1,0 +1,57 @@
+name: tourv_mobile
+description: "TourV - Mang xa hoi du lich Viet Nam (Flutter Mobile App)"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  dio: ^5.11.1
+  flutter_secure_storage: ^11.2.0
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.11.1
+  geolocator: ^14.1.2
+  url_launcher: ^6.3.3
+  image_picker: ^1.2.4
+  signalr_netcore: ^1.4.4
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  battery_plus: ^7.1.2
+  google_sign_in: ^7.2.0
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
+  video_player: ^2.14.1
+  flutter_map: ">=8.2.2 <8.4.0" # flutter_map_marker_cluster 8.2.2 does not build with 8.4 yet
+  flutter_map_marker_cluster: ^8.2.2
+  latlong2: ^0.9.1
+  share_plus: ^13.3.1
+  google_mlkit_text_recognition: ^1.0.3
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  # Giả lập GPS trong test (LocationService).
+  geolocator_platform_interface: ^4.4.1
+
+flutter:
+  uses-material-design: true
+  # Font đóng gói trong app (SIL OFL, Google Fonts): xem docs/quy-chuan-giao-dien.md.
+  fonts:
+    - family: BeVietnamPro
+      fonts:
+        - asset: assets/fonts/BeVietnamPro-Regular.ttf
+        - asset: assets/fonts/BeVietnamPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque-Variable.ttf
+

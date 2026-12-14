@@ -1,0 +1,15 @@
+﻿{
+  "_note": "Danh mục địa điểm. 'code' là slug tiếng Anh dùng trong code và ánh xạ thẻ OSM. isEmergency = cơ sở hỗ trợ khẩn cấp (AT03), không hiện trong tìm kiếm địa điểm du lịch.",
+  "categories": [
+    { "id": 1,  "code": "sightseeing",     "name": "Tham quan",            "displayOrder": 1 },
+    { "id": 2,  "code": "food",            "name": "Ẩm thực",              "displayOrder": 2 },
+    { "id": 3,  "code": "cafe",            "name": "Cà phê",               "displayOrder": 3 },
+    { "id": 4,  "code": "lodging",         "name": "Lưu trú",              "displayOrder": 4 },
+    { "id": 5,  "code": "nature",          "name": "Thiên nhiên",          "displayOrder": 5 },
+    { "id": 6,  "code": "culture-history", "name": "Văn hóa – Lịch sử",    "displayOrder": 6 },
+    { "id": 51, "code": "hospital",        "name": "Bệnh viện",            "displayOrder": 51, "isEmergency": true },
+    { "id": 52, "code": "clinic",          "name": "Trạm y tế – Phòng khám", "displayOrder": 52, "isEmergency": true },
+    { "id": 53, "code": "police",          "name": "Công an",              "displayOrder": 53, "isEmergency": true },
+    { "id": 54, "code": "fuel",            "name": "Cây xăng",             "displayOrder": 54, "isEmergency": true }
+  ]
+}

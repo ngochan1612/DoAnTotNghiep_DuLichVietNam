@@ -1,0 +1,425 @@
+{
+  "_note": "Ảnh minh họa cho địa điểm chưa có ảnh (chốt 04/12/2026). Chỉ dùng ảnh giấy phép tự do trên Wikimedia Commons, luôn hiện nhãn 'Ảnh minh họa' kèm tác giả và giấy phép. Thứ tự quan trọng: mục đầu tiên khớp được dùng, các mục 'default' của danh mục dùng khi không mục nào khớp (nhiều mục default thì chọn theo hash ổn định của PlaceId, để các quán đứng cạnh nhau không cùng một ảnh) (mục default cũng có thể có từ khóa, xét theo thứ tự như các mục khác). 'keywords' so khớp nguyên từ trên tên viết thường CÓ dấu (phở khác phố); 'unaccentedKeywords' chỉ dùng khi tên viết hoàn toàn không dấu (vd 'Pho 24'). Không làm cho danh mục tham quan/thiên nhiên/văn hóa và cơ sở khẩn cấp.",
+  "illustrations": [
+    {
+      "key": "vegetarian",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "chay",
+        "vegetarian",
+        "vegan"
+      ],
+      "unaccentedKeywords": [],
+      "file": "Gỏi Cuốn Chay Vietnamese Fresh Vegetarian Spring Roll 2019-1599.jpg",
+      "author": "Paul R. Burley",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "korean",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "hàn quốc",
+        "korean",
+        "korea",
+        "kimbap",
+        "gimbap",
+        "tokbokki",
+        "tteokbokki",
+        "gogi",
+        "kimchi"
+      ],
+      "unaccentedKeywords": [
+        "han quoc"
+      ],
+      "file": "Korean Barbecue, Pork.jpg",
+      "author": "Jo Hanshin",
+      "license": "CC0"
+    },
+    {
+      "key": "japanese",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "nhật bản",
+        "japanese",
+        "sushi",
+        "sashimi",
+        "ramen",
+        "udon",
+        "izakaya",
+        "donburi",
+        "tempura"
+      ],
+      "unaccentedKeywords": [
+        "nhat ban"
+      ],
+      "file": "Tekkadon 001.jpg",
+      "author": "Ocdp",
+      "license": "CC0"
+    },
+    {
+      "key": "fast-food",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "gà rán",
+        "gà chiên",
+        "fried chicken",
+        "burger",
+        "hamburger",
+        "fast food",
+        "kfc",
+        "lotteria",
+        "jollibee",
+        "mcdonald's",
+        "popeyes",
+        "texas chicken"
+      ],
+      "unaccentedKeywords": [
+        "ga ran"
+      ],
+      "file": "Fried-Chicken-Set.jpg",
+      "author": "Evan-Amos",
+      "license": "CC0"
+    },
+    {
+      "key": "pizza",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "pizza",
+        "pizzeria",
+        "pasta",
+        "spaghetti",
+        "mì ý"
+      ],
+      "unaccentedKeywords": [
+        "mi y"
+      ],
+      "file": "Eq it-na pizza-margherita sep2005 sml.jpg",
+      "author": "Valerio Capello",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "banh-mi",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "bánh mì",
+        "banh mi"
+      ],
+      "unaccentedKeywords": [],
+      "file": "Bánh mì đậu hũ.jpg",
+      "author": "Nguyentrongphu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "pho",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "phở"
+      ],
+      "unaccentedKeywords": [
+        "pho"
+      ],
+      "file": "Pho, popular Vietnamese noodle soup.jpg",
+      "author": "Tayzar44",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "noodles",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "bún",
+        "hủ tiếu",
+        "hủ tíu",
+        "mì",
+        "miến",
+        "bánh canh",
+        "cao lầu",
+        "bánh đa",
+        "noodle",
+        "noodles"
+      ],
+      "unaccentedKeywords": [
+        "bun",
+        "hu tieu",
+        "hu tiu",
+        "mi",
+        "mien",
+        "banh canh",
+        "cao lau"
+      ],
+      "file": "Bún bò Huế ở Đà Nẵng.jpg",
+      "author": "Beelerb",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "hotpot",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "lẩu",
+        "hotpot",
+        "hot pot"
+      ],
+      "unaccentedKeywords": [
+        "lau"
+      ],
+      "file": "Lau ABC.png",
+      "author": "AmieKim, Allentchang",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "seafood",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "hải sản",
+        "seafood",
+        "ốc",
+        "hàu",
+        "nghêu",
+        "sò",
+        "ghẹ",
+        "cua"
+      ],
+      "unaccentedKeywords": [
+        "hai san"
+      ],
+      "file": "Steamed mussels. Vietnamse style - Flickr - morning rumtea.jpg",
+      "author": "Nha Le Hoan",
+      "license": "CC BY 2.0"
+    },
+    {
+      "key": "grill",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "nướng",
+        "bbq",
+        "barbecue",
+        "grill"
+      ],
+      "unaccentedKeywords": [
+        "nuong"
+      ],
+      "file": "Nem nướng by Baoothersks.jpg",
+      "author": "Baoothersks",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "rice",
+      "categories": [
+        "food"
+      ],
+      "keywords": [
+        "cơm",
+        "cơm tấm"
+      ],
+      "unaccentedKeywords": [
+        "com tam",
+        "com ga"
+      ],
+      "file": "Cơm Tấm, Da Nang, Vietnam.jpg",
+      "author": "Christopher Crouzet",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "cafe",
+      "categories": [
+        "cafe"
+      ],
+      "default": true,
+      "file": "Ca Phe Sua Da.jpg",
+      "author": "Clarin",
+      "license": "CC BY 2.5",
+      "keywords": [
+        "cà phê",
+        "cafe",
+        "café",
+        "coffee",
+        "caphe",
+        "cf",
+        "espresso"
+      ],
+      "unaccentedKeywords": [
+        "ca phe"
+      ]
+    },
+    {
+      "key": "dessert",
+      "categories": [
+        "food",
+        "cafe"
+      ],
+      "keywords": [
+        "chè",
+        "kem",
+        "bánh ngọt",
+        "bánh kem",
+        "tàu hũ",
+        "sữa chua",
+        "bakery",
+        "dessert",
+        "ice cream",
+        "gelato",
+        "cake"
+      ],
+      "unaccentedKeywords": [
+        "che",
+        "banh ngot"
+      ],
+      "file": "Chè xoài.jpg",
+      "author": "Mạnh An",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "milk-tea",
+      "categories": [
+        "cafe"
+      ],
+      "keywords": [
+        "trà sữa",
+        "trà",
+        "milk tea",
+        "bubble tea",
+        "tea",
+        "teahouse"
+      ],
+      "unaccentedKeywords": [
+        "tra sua"
+      ],
+      "file": "Thai Iced Bubble Tea - Sonoma Pho - Stierch - 2019.jpg",
+      "author": "Missvain",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "homestay",
+      "categories": [
+        "lodging"
+      ],
+      "keywords": [
+        "homestay",
+        "home stay"
+      ],
+      "unaccentedKeywords": [],
+      "file": "Pac Ngoi homestay.JPG",
+      "author": "Ba Be National Park",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "resort",
+      "categories": [
+        "lodging"
+      ],
+      "keywords": [
+        "resort"
+      ],
+      "unaccentedKeywords": [],
+      "file": "DGJ 0721 - Pool at the Resort, Da Nang, Viet Nam (3382626443).jpg",
+      "author": "Dennis G. Jarvis",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "key": "hostel",
+      "categories": [
+        "lodging"
+      ],
+      "keywords": [
+        "hostel",
+        "backpacker",
+        "backpackers",
+        "dorm"
+      ],
+      "unaccentedKeywords": [],
+      "file": "Hostel 6-bed dorm room, Kuching, Malaysia.jpg",
+      "author": "Sgroey",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "food",
+      "categories": [
+        "food"
+      ],
+      "default": true,
+      "file": "Vietnamese food in Tokyo.jpg",
+      "author": "Syced",
+      "license": "CC0"
+    },
+    {
+      "key": "food-goi-cuon",
+      "categories": [
+        "food"
+      ],
+      "default": true,
+      "keywords": [
+        "gỏi cuốn"
+      ],
+      "unaccentedKeywords": [
+        "goi cuon"
+      ],
+      "file": "Gỏi cuốn.jpg",
+      "author": "Tran Hai Duong",
+      "license": "CC0"
+    },
+    {
+      "key": "food-banh-xeo",
+      "categories": [
+        "food"
+      ],
+      "default": true,
+      "keywords": [
+        "bánh xèo"
+      ],
+      "unaccentedKeywords": [
+        "banh xeo"
+      ],
+      "file": "Crispy Vietnamese Pancake (Banh Xeo) - Xin Chao, Eastbourne 2026-08-14 (1).jpg",
+      "author": "Andy Li",
+      "license": "CC0"
+    },
+    {
+      "key": "food-luc-lac",
+      "categories": [
+        "food"
+      ],
+      "default": true,
+      "keywords": [
+        "lúc lắc",
+        "bò lúc lắc"
+      ],
+      "unaccentedKeywords": [
+        "luc lac"
+      ],
+      "file": "Luc lac beef, Rice & Noodle, 5 Rue Littré, Paris 001.jpg",
+      "author": "Guilhem Vellut",
+      "license": "CC BY 2.0"
+    },
+    {
+      "key": "lodging",
+      "categories": [
+        "lodging"
+      ],
+      "default": true,
+      "file": "Hotel bed with lit lamp at Hotel Esplanade in October 2023.jpg",
+      "author": "JIP",
+      "license": "CC BY-SA 4.0"
+    }
+  ]
+}

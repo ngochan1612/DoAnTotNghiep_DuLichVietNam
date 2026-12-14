@@ -1,0 +1,145 @@
+@model PlaceListViewModel
+@using TourV.Domain.Places
+@{
+    ViewData["Title"] = Model.Query.Status == PlaceStatus.Pending ? "Duyệt đề xuất" : "Địa điểm";
+    var q = Model.Query;
+    var r = Model.Result;
+    var totalPages = Math.Max(1, (int)Math.Ceiling(r.Total / (double)r.Size));
+    string PageUrl(int page) => Url.Action("Index", new
+    {
+        q.Q, q.Status, q.Source, q.ProvinceId, q.CategoryId, q.IncludeDeleted, Page = page, q.Size,
+    })!;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a class="btn btn-success" asp-action="Create">+ Thêm địa điểm</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3 small">
+    <a class="badge text-bg-light text-decoration-none border" asp-action="Index">Tất cả: @Model.Counts.Total</a>
+    <a class="badge text-bg-success text-decoration-none" asp-action="Index" asp-route-Status="Approved">Đã duyệt: @Model.Counts.Approved</a>
+    <a class="badge text-bg-warning text-decoration-none" asp-action="Index" asp-route-Status="Pending">Chờ duyệt: @Model.Counts.Pending</a>
+    <a class="badge text-bg-secondary text-decoration-none" asp-action="Index" asp-route-Status="Rejected">Từ chối: @Model.Counts.Rejected</a>
+    <a class="badge text-bg-dark text-decoration-none" asp-action="Index" asp-route-IncludeDeleted="true">Đã ẩn: @Model.Counts.Deleted</a>
+    <span class="badge text-bg-light border">Chưa có tỉnh: @Model.Counts.WithoutProvince</span>
+    <span class="badge text-bg-light border">Đánh giá: @Model.Counts.Reviews</span>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-3">
+        <label class="form-label small mb-1">Tên hoặc OsmId</label>
+        <input class="form-control" name="Q" value="@q.Q" placeholder="vd: cho ben thanh" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small mb-1">Trạng thái</label>
+        <select class="form-select" name="Status">
+            <option value="">Tất cả</option>
+            @foreach (var s in Enum.GetValues<PlaceStatus>())
+            {
+                <option value="@s" selected="@(q.Status == s)">@AdminText.Status(s)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small mb-1">Nguồn</label>
+        <select class="form-select" name="Source">
+            <option value="">Tất cả</option>
+            @foreach (var s in Enum.GetValues<PlaceSource>())
+            {
+                <option value="@s" selected="@(q.Source == s)">@AdminText.Source(s)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small mb-1">Tỉnh/thành</label>
+        <select class="form-select" name="ProvinceId">
+            <option value="">Tất cả</option>
+            @foreach (var p in Model.Provinces)
+            {
+                <option value="@p.Id" selected="@(q.ProvinceId == p.Id)">@p.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small mb-1">Danh mục</label>
+        <select class="form-select" name="CategoryId">
+            <option value="">Tất cả</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id" selected="@(q.CategoryId == c.Id)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-md-1 d-grid">
+        <button class="btn btn-outline-success" type="submit">Lọc</button>
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="IncludeDeleted" value="true" id="deleted" checked="@q.IncludeDeleted" />
+            <label class="form-check-label small" for="deleted">Gồm cả địa điểm đã ẩn</label>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+        <tr>
+            <th>Tên</th>
+            <th>Danh mục</th>
+            <th>Tỉnh/thành</th>
+            <th>Trạng thái</th>
+            <th>Nguồn</th>
+            <th class="text-end">Đánh giá</th>
+            <th class="text-end">Ảnh</th>
+            <th>Cập nhật</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @if (r.Items.Count == 0)
+        {
+            <tr><td colspan="9"><partial name="_EmptyState" model="@(new EmptyStateModel("Không có địa điểm nào", "Thử bỏ bộ lọc, đổi tỉnh hoặc gõ tên khác."))" /></td></tr>
+        }
+        @foreach (var p in r.Items)
+        {
+            <tr class="@(p.IsDeleted ? "table-secondary text-decoration-line-through" : "")">
+                <td>
+                    <a asp-action="Edit" asp-route-id="@p.Id" class="fw-semibold text-decoration-none">@p.Name</a>
+                    @if (p.CreatedByEmail is not null)
+                    {
+                        <div class="small text-muted">Đề xuất bởi @p.CreatedByEmail</div>
+                    }
+                </td>
+                <td>@p.CategoryName</td>
+                <td>@(p.ProvinceName ?? "—")</td>
+                <td><span class="badge @AdminText.StatusBadge(p.Status)">@AdminText.Status(p.Status)</span></td>
+                <td class="small">@AdminText.Source(p.Source)</td>
+                <td class="text-end">@(p.RatingCount == 0 ? "—" : $"{p.RatingAverage:0.0} ({p.RatingCount})")</td>
+                <td class="text-end">@p.ImageCount</td>
+                <td class="small text-nowrap">@AdminText.Local(p.UpdatedAt)</td>
+                <td class="text-nowrap">
+                    @if (p.Status == PlaceStatus.Pending && !p.IsDeleted)
+                    {
+                        <form asp-action="Approve" asp-route-id="@p.Id" method="post" class="d-inline">
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button class="btn btn-sm btn-success">Duyệt</button>
+                        </form>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@p.Id">Xem</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center" data-server-pager>
+    <span class="small text-muted">@r.Total địa điểm · trang @r.Page/@totalPages</span>
+    <div class="btn-group">
+        <a class="btn btn-sm btn-outline-secondary @(r.Page <= 1 ? "disabled" : "")" href="@PageUrl(r.Page - 1)">‹ Trước</a>
+        <a class="btn btn-sm btn-outline-secondary @(r.HasMore ? "" : "disabled")" href="@PageUrl(r.Page + 1)">Sau ›</a>
+    </div>
+</div>

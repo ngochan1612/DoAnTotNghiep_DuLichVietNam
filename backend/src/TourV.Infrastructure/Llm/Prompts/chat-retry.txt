@@ -1,0 +1,1 @@
+Câu trả lời trước sai định dạng. Hãy trả lời lại câu hỏi của mình bằng văn bản tiếng Việt thường, ngắn gọn, không dùng JSON, chỉ nhắc địa điểm trong DỮ LIỆU TOURV kèm mã trong ngoặc vuông như [p1].

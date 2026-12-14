@@ -1,0 +1,8 @@
+@model PagerModel
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mt-3" data-server-pager>
+    <span class="small text-muted">@Model.Total.ToString("N0") @Model.Unit · trang @Model.Page/@Model.Pages</span>
+    <div class="btn-group">
+        <a class="btn btn-sm btn-outline-secondary @(Model.Page <= 1 ? "disabled" : "")" href="@Model.UrlFor(Model.Page - 1)">‹ Trước</a>
+        <a class="btn btn-sm btn-outline-secondary @(Model.Page >= Model.Pages ? "disabled" : "")" href="@Model.UrlFor(Model.Page + 1)">Sau ›</a>
+    </div>
+</div>

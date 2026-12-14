@@ -1,0 +1,96 @@
+@model SeasonListViewModel
+@using TourV.Domain.Seasons
+@{
+    ViewData["Title"] = "Mùa du lịch";
+    var q = Model.Query;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0">Mùa du lịch</h1>
+    <a class="btn btn-success" asp-action="Create">+ Thêm mùa</a>
+</div>
+<p class="text-muted small">
+    Lịch mùa trong ứng dụng (MU01–MU06): mùa hoa, mùa lúa chín, lễ hội… và mùa thiên tai để cảnh báo.
+    Mùa chưa được kiểm tra với nguồn sẽ hiện nhãn “Chưa kiểm tra” trong danh sách này; hãy đối chiếu rồi đánh dấu đã kiểm tra.
+    Địa điểm đang vào mùa được cộng điểm S6 trong gợi ý địa điểm.
+</p>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-6 col-md-3">
+        <label class="form-label small mb-1" for="province">Tỉnh/thành</label>
+        <select class="form-select" id="province" name="ProvinceId">
+            <option value="">Tất cả</option>
+            @foreach (var p in Model.Provinces)
+            {
+                <option value="@p.Id" selected="@(q.ProvinceId == p.Id)">@p.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <label class="form-label small mb-1" for="kind">Loại</label>
+        <select class="form-select" id="kind" name="Kind">
+            <option value="">Tất cả</option>
+            @foreach (var k in Enum.GetValues<SeasonKind>())
+            {
+                <option value="@k" selected="@(q.Kind == k)">@AdminText.SeasonKindText(k)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small mb-1" for="month">Có trong tháng</label>
+        <select class="form-select" id="month" name="Month">
+            <option value="">Mọi tháng</option>
+            @for (var m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(q.Month == m)">Tháng @m</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="UnverifiedOnly" value="true" id="unverified" checked="@q.UnverifiedOnly" />
+            <label class="form-check-label small" for="unverified">Chỉ mùa chưa kiểm tra</label>
+        </div>
+    </div>
+    <div class="col-12 col-md-2"><button class="btn btn-outline-success w-100">Lọc</button></div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr><th>Mùa</th><th>Tỉnh/thành</th><th>Thời gian</th><th class="text-end">Địa điểm</th><th class="text-end">Theo dõi</th><th class="text-end">Báo cáo</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Items)
+            {
+                <tr class="@(s.IsActive ? "" : "text-muted")">
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@s.Id" class="fw-semibold text-decoration-none">@s.Name</a>
+                        <div class="small">
+                            <span class="badge @(s.Kind == SeasonKind.Hazard ? "text-bg-danger" : "text-bg-light border")">@AdminText.SeasonKindText(s.Kind)</span>
+                            @if (s.VerifiedAt is null) { <span class="badge text-bg-warning">Chưa kiểm tra</span> }
+                            @if (!s.IsActive) { <span class="badge text-bg-secondary">Đã ẩn</span> }
+                        </div>
+                    </td>
+                    <td>@s.ProvinceName</td>
+                    <td>@AdminText.Months(s.StartMonth, s.EndMonth)</td>
+                    <td class="text-end">@s.PlaceCount</td>
+                    <td class="text-end">@s.FollowerCount</td>
+                    <td class="text-end">@s.ReportCount</td>
+                    <td class="text-end">
+                        <form method="post" asp-action="SetActive" asp-route-id="@s.Id" class="d-inline">
+                            <input type="hidden" name="active" value="@(s.IsActive ? "false" : "true")" />
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button class="btn btn-sm btn-outline-secondary">@(s.IsActive ? "Ẩn" : "Hiện")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="7"><partial name="_EmptyState" model="@(new EmptyStateModel("Chưa có mùa nào", "Bấm “Thêm mùa” để tạo mùa đầu tiên."))" /></td></tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,49 @@
+@model TourV.Application.Common.PagedResult<TourV.Application.Places.PlaceInfoQueueRow>
+@{
+    ViewData["Title"] = "Sai thông tin địa điểm";
+}
+
+<partial name="_Tabs" />
+
+<p class="text-muted small">
+    Người dùng báo thông tin địa điểm bị sai (DD06). Mở địa điểm để sửa, rồi bấm “Đã sửa”; nếu thông tin vốn đúng thì “Bỏ qua”.
+    Mỗi lần xử lý đóng luôn các báo cáo cùng mục của cùng địa điểm.
+</p>
+
+@if (Model.Items.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("Không có báo sai thông tin nào đang chờ", "Hàng chờ đã xử lý hết.", Done: true))" />
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+            <tr><th>Địa điểm</th><th>Mục sai</th><th>Mô tả</th><th>Người báo</th><th style="min-width: 220px"></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Items)
+            {
+                <tr>
+                    <td>
+                        <a asp-controller="Places" asp-action="Edit" asp-route-id="@r.PlaceId">@r.PlaceName</a>
+                        <div class="small text-muted">@r.ProvinceName · @r.SamePlaceReports báo cáo đang chờ</div>
+                    </td>
+                    <td>@AdminText.PlaceInfoFieldText(r.Field)</td>
+                    <td class="small">@r.Details</td>
+                    <td class="small">@r.ReporterName<div class="text-muted">@AdminText.Local(r.CreatedAt)</div></td>
+                    <td>
+                        <form method="post" asp-action="ResolvePlaceInfo" class="d-flex gap-2">
+                            <input type="hidden" name="id" value="@r.Id" />
+                            <input type="hidden" name="page" value="@Model.Page" />
+                            <button name="fixedIt" value="true" class="btn btn-sm btn-success">Đã sửa</button>
+                            <button name="fixedIt" value="false" class="btn btn-sm btn-outline-secondary">Bỏ qua</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<partial name="_Pager" model="@(new PagerModel(Model.Page, Model.Size, Model.Total, page => Url.Action("PlaceInfo", new { page })!, "báo cáo"))" />

@@ -1,0 +1,45 @@
+@model ContentListViewModel<TourV.Application.Admin.AdminReviewRow>
+@{
+    ViewData["Title"] = "Nội dung · Đánh giá";
+    var r = Model.Result;
+    var q = Model.Query;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<partial name="_Tabs" model="q" />
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+        <tr><th>Địa điểm</th><th>Tác giả</th><th>Sao</th><th>Nội dung</th><th>Lúc</th><th></th></tr>
+        </thead>
+        <tbody>
+        @if (r.Items.Count == 0)
+        {
+            <tr><td colspan="6"><partial name="_EmptyState" model="@(new EmptyStateModel("Không có đánh giá nào", "Thử bỏ bộ lọc hoặc tìm bằng từ khóa khác."))" /></td></tr>
+        }
+        @foreach (var v in r.Items)
+        {
+            <tr class="@(v.PendingReports > 0 ? "table-warning" : "")">
+                <td><a asp-controller="Places" asp-action="Edit" asp-route-id="@v.PlaceId" class="text-decoration-none">@v.PlaceName</a></td>
+                <td><a asp-controller="Users" asp-action="Details" asp-route-id="@v.UserId" class="text-decoration-none">@v.AuthorName</a></td>
+                <td class="text-nowrap">@v.Rating★</td>
+                <td class="small" style="white-space: pre-wrap">@(v.Content ?? "—")
+                    @if (v.PendingReports > 0) { <span class="badge text-bg-warning">@v.PendingReports báo cáo chờ xử lý</span> }
+                </td>
+                <td class="small text-nowrap">@AdminText.Local(v.CreatedAt)</td>
+                <td class="text-nowrap text-end">
+                    <form asp-action="RemoveReview" asp-route-id="@v.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Gỡ đánh giá này? Điểm của địa điểm sẽ được tính lại, tác giả được thông báo.');">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button class="btn btn-sm btn-outline-danger">Gỡ</button>
+                    </form>
+                    <a asp-controller="Users" asp-action="Details" asp-route-id="@v.UserId" asp-fragment="warn" class="btn btn-sm btn-outline-warning">Cảnh báo</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pager" model="@(new PagerModel(r.Page, r.Size, r.Total, page => Url.Action("Reviews", new { q.Q, q.Filter, q.AuthorId, page })!, "đánh giá"))" />

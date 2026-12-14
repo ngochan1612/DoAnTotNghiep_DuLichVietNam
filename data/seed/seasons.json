@@ -1,0 +1,398 @@
+{
+  "_comment": "P2 phan he Mua: BAN NHAP do tro ly soan tu thong tin du lich pho bien (29/11/2026), CHUA KIEM TRA. Moi muc nap vao voi VerifiedAt = null; quan tri vien doi chieu nguon chinh thuc (trang du lich cua tinh, Vietnam Tourism) roi danh dau 'da kiem tra' trong trang admin Mua du lich. Thoi diem hoa, lua thay doi theo thoi tiet tung nam. places: tu khoa ten dia diem (khong dau) de gan dia diem co san cua tinh. Ten mua thien tai ghi theo tinh (06/12/2026); formerNames: ten cu de doi ten dong da co trong CSDL thay vi them dong moi. sourceNote/sourceUrl la noi tham khao, KHONG co nghia la da doi chieu: VerifiedAt van de trong cho toi khi quan tri vien kiem tra.",
+  "seasons": [
+    {
+      "name": "Mùa lúa chín Mù Cang Chải",
+      "kind": "Harvest",
+      "provinceId": 15,
+      "startMonth": 9,
+      "endMonth": 10,
+      "description": "Ruộng bậc thang La Pán Tẩn, Chế Cu Nha, Dế Xu Phình (Yên Bái cũ) chuyển vàng; đẹp nhất khoảng cuối tháng 9 đến đầu tháng 10.",
+      "tips": "Lúa chín sớm hay muộn tùy thời tiết từng năm: xem báo hiện trạng của người vừa đi trước khi lên đường.",
+      "sourceUrl": "https://vnexpress.net/mua-lua-chin-mien-bac-4156470.html",
+      "sourceNote": "Tham khảo: VnExpress Du lịch (vnexpress.net)",
+      "places": [
+        "mu cang chai",
+        "la pan tan",
+        "che cu nha"
+      ]
+    },
+    {
+      "name": "Mùa lúa chín Hoàng Su Phì",
+      "kind": "Harvest",
+      "provinceId": 8,
+      "startMonth": 9,
+      "endMonth": 10,
+      "description": "Ruộng bậc thang Hoàng Su Phì (Hà Giang cũ) chín vàng khoảng cuối tháng 9 đến giữa tháng 10, đẹp ở Thông Nguyên, Bản Luốc.",
+      "places": [
+        "hoang su phi",
+        "thong nguyen"
+      ],
+      "sourceUrl": "https://vietnam.travel/vi/things-to-do/vietnam-monthly-guide/",
+      "sourceNote": "Tham khảo: Cẩm nang du lịch theo tháng của Vietnam Tourism (vietnam.travel)"
+    },
+    {
+      "name": "Mùa hoa tam giác mạch",
+      "kind": "Flower",
+      "provinceId": 8,
+      "startMonth": 10,
+      "endMonth": 11,
+      "description": "Hoa tam giác mạch nở trên cao nguyên đá Đồng Văn, Lũng Cú, Sủng Là (Hà Giang cũ), đẹp nhất từ giữa tháng 10 đến đầu tháng 11.",
+      "tips": "Đường đèo nhiều khúc cua, sương mù buổi sáng: đi chậm, tránh chạy đêm.",
+      "sourceUrl": "https://vnexpress.net/thang-10-di-dau-choi-gi-4945586.html",
+      "sourceNote": "Tham khảo: VnExpress Du lịch (vnexpress.net)",
+      "places": [
+        "dong van",
+        "lung cu",
+        "sung la"
+      ]
+    },
+    {
+      "name": "Mùa hoa ban",
+      "kind": "Flower",
+      "provinceId": 11,
+      "startMonth": 3,
+      "endMonth": 3,
+      "description": "Hoa ban trắng nở khắp núi rừng Điện Biên vào tháng 3, thường đi cùng Lễ hội Hoa Ban.",
+      "places": [
+        "dien bien",
+        "muong thanh"
+      ],
+      "sourceUrl": "https://vietnam.travel/vi/things-to-do/vietnam-monthly-guide/",
+      "sourceNote": "Tham khảo: Cẩm nang du lịch theo tháng của Vietnam Tourism (vietnam.travel)"
+    },
+    {
+      "name": "Mùa hoa mận Mộc Châu",
+      "kind": "Flower",
+      "provinceId": 14,
+      "startMonth": 1,
+      "endMonth": 2,
+      "description": "Các đồi mận ở Nà Ka, bản Áng (Mộc Châu) nở trắng từ khoảng tháng 1 đến tháng 2.",
+      "places": [
+        "moc chau",
+        "na ka",
+        "ban ang"
+      ],
+      "sourceUrl": "https://vietnam.travel/vi/things-to-do/vietnam-monthly-guide/",
+      "sourceNote": "Tham khảo: Cẩm nang du lịch theo tháng của Vietnam Tourism (vietnam.travel)"
+    },
+    {
+      "name": "Mùa hoa cải trắng Mộc Châu",
+      "kind": "Flower",
+      "provinceId": 14,
+      "startMonth": 11,
+      "endMonth": 12,
+      "description": "Những cánh đồng cải trắng trên cao nguyên Mộc Châu nở vào cuối năm.",
+      "places": [
+        "moc chau"
+      ],
+      "sourceUrl": "https://vietnam.travel/vi/things-to-do/vietnam-monthly-guide/",
+      "sourceNote": "Tham khảo: Cẩm nang du lịch theo tháng của Vietnam Tourism (vietnam.travel)"
+    },
+    {
+      "name": "Mùa săn mây Tà Xùa",
+      "kind": "Nature",
+      "provinceId": 14,
+      "startMonth": 10,
+      "endMonth": 4,
+      "description": "Biển mây Tà Xùa (Bắc Yên) thường xuất hiện vào sáng sớm những ngày hanh khô, nhiều từ tháng 10 đến tháng 4.",
+      "tips": "Mây đẹp nhất lúc bình minh sau một ngày nắng và đêm trời quang; mang áo ấm.",
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)",
+      "places": [
+        "ta xua"
+      ]
+    },
+    {
+      "name": "Mùa dã quỳ",
+      "kind": "Flower",
+      "provinceId": 68,
+      "startMonth": 10,
+      "endMonth": 11,
+      "description": "Dã quỳ vàng rực ven đường Đà Lạt và cao nguyên Lâm Đồng vào cuối thu.",
+      "places": [
+        "da lat"
+      ],
+      "sourceUrl": "https://vietnam.travel/vi/things-to-do/vietnam-monthly-guide/",
+      "sourceNote": "Tham khảo: Cẩm nang du lịch theo tháng của Vietnam Tourism (vietnam.travel)"
+    },
+    {
+      "name": "Mùa mai anh đào Đà Lạt",
+      "kind": "Flower",
+      "provinceId": 68,
+      "startMonth": 1,
+      "endMonth": 2,
+      "description": "Mai anh đào nở hồng quanh hồ Xuân Hương, đồi chè Cầu Đất vào khoảng tháng 1 đến tháng 2.",
+      "places": [
+        "xuan huong",
+        "cau dat"
+      ],
+      "sourceUrl": "https://vietnam.travel/vi/things-to-do/vietnam-monthly-guide/",
+      "sourceNote": "Tham khảo: Cẩm nang du lịch theo tháng của Vietnam Tourism (vietnam.travel)"
+    },
+    {
+      "name": "Mùa hoa cà phê",
+      "kind": "Flower",
+      "provinceId": 66,
+      "startMonth": 2,
+      "endMonth": 3,
+      "description": "Hoa cà phê trắng nở sau những cơn mưa đầu mùa khô ở vùng Buôn Ma Thuột.",
+      "places": [
+        "buon ma thuot"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa hoa sưa Hà Nội",
+      "kind": "Flower",
+      "provinceId": 1,
+      "startMonth": 3,
+      "endMonth": 4,
+      "description": "Hoa sưa trắng nở trên vài tuyến phố Hà Nội, mỗi đợt chỉ kéo dài khoảng một tuần.",
+      "places": [],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa sen Hồ Tây",
+      "kind": "Flower",
+      "provinceId": 1,
+      "startMonth": 5,
+      "endMonth": 7,
+      "description": "Sen nở ở các đầm quanh Hồ Tây vào đầu hè; nhiều người ra chụp ảnh từ sáng sớm.",
+      "places": [
+        "ho tay"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa thu Hà Nội, cốm làng Vòng",
+      "kind": "Food",
+      "provinceId": 1,
+      "startMonth": 9,
+      "endMonth": 10,
+      "description": "Mùa cốm mới làng Vòng, hoa sữa, trời se lạnh: thời điểm dạo phố cổ, quanh hồ Hoàn Kiếm.",
+      "places": [
+        "hoan kiem",
+        "pho co"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Lễ hội chùa Hương",
+      "kind": "Festival",
+      "provinceId": 1,
+      "startMonth": 2,
+      "endMonth": 4,
+      "description": "Mùa lễ hội chùa Hương kéo dài từ tháng Giêng đến tháng Ba âm lịch (khoảng tháng 2 đến tháng 4 dương lịch).",
+      "tips": "Cuối tuần và rằm tháng Giêng rất đông; đi ngày thường và giữ đồ cá nhân cẩn thận.",
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)",
+      "places": [
+        "chua huong"
+      ]
+    },
+    {
+      "name": "Giỗ Tổ Hùng Vương",
+      "kind": "Festival",
+      "provinceId": 25,
+      "startMonth": 4,
+      "endMonth": 4,
+      "description": "Lễ hội Đền Hùng vào mùng 10 tháng 3 âm lịch (thường rơi vào tháng 4 dương lịch).",
+      "places": [
+        "den hung"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa vải thiều Lục Ngạn",
+      "kind": "Harvest",
+      "provinceId": 24,
+      "startMonth": 6,
+      "endMonth": 7,
+      "description": "Vải thiều Lục Ngạn (Bắc Giang cũ) chín rộ từ khoảng tháng 6 đến tháng 7; có thể vào vườn tham quan, mua tại chỗ.",
+      "places": [
+        "luc ngan"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Lễ hội pháo hoa quốc tế Đà Nẵng",
+      "kind": "Festival",
+      "provinceId": 48,
+      "startMonth": 6,
+      "endMonth": 7,
+      "description": "Các đêm thi pháo hoa bên sông Hàn, thường diễn ra vào tháng 6 – tháng 7; lịch cụ thể công bố mỗi năm.",
+      "places": [
+        "song han",
+        "cau rong"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa biển Nha Trang",
+      "kind": "Nature",
+      "provinceId": 56,
+      "startMonth": 2,
+      "endMonth": 8,
+      "description": "Mùa khô, biển êm, nắng đẹp: thời điểm tắm biển, lặn ngắm san hô ở vịnh Nha Trang.",
+      "places": [
+        "nha trang",
+        "hon mun"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa khô Phú Quốc",
+      "kind": "Nature",
+      "provinceId": 91,
+      "startMonth": 11,
+      "endMonth": 4,
+      "description": "Mùa khô ở Phú Quốc (Kiên Giang cũ): biển trong, ít mưa, hợp tắm biển và đi đảo.",
+      "places": [
+        "phu quoc",
+        "bai sao"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa nước nổi An Giang",
+      "kind": "Nature",
+      "provinceId": 91,
+      "startMonth": 9,
+      "endMonth": 11,
+      "description": "Nước lũ đổ về đồng bằng: đi xuồng ngắm rừng tràm Trà Sư, thưởng thức đặc sản mùa nước nổi.",
+      "places": [
+        "tra su",
+        "chau doc"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa nước nổi Đồng Tháp",
+      "kind": "Nature",
+      "provinceId": 82,
+      "startMonth": 9,
+      "endMonth": 11,
+      "description": "Mùa nước nổi ở Tràm Chim, Gáo Giồng: đi xuồng, ngắm chim, ăn cá linh, bông điên điển.",
+      "places": [
+        "tram chim",
+        "gao giong"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa sen Đồng Tháp",
+      "kind": "Flower",
+      "provinceId": 82,
+      "startMonth": 5,
+      "endMonth": 8,
+      "description": "Sen nở trên các đầm Đồng Tháp Mười vào mùa hè.",
+      "places": [
+        "dong thap muoi",
+        "sen"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa trái cây miệt vườn",
+      "kind": "Harvest",
+      "provinceId": 86,
+      "startMonth": 5,
+      "endMonth": 8,
+      "description": "Mùa chôm chôm, sầu riêng, măng cụt ở các vườn Bến Tre, Vĩnh Long; có vườn cho khách vào hái.",
+      "places": [
+        "con phung",
+        "vinh long"
+      ],
+      "sourceUrl": "https://vietnamtourism.gov.vn/",
+      "sourceNote": "Tham khảo thêm: Cục Du lịch Quốc gia Việt Nam (vietnamtourism.gov.vn)"
+    },
+    {
+      "name": "Mùa mưa bão Huế",
+      "formerNames": [
+        "Mùa mưa bão miền Trung"
+      ],
+      "kind": "Hazard",
+      "provinceId": 46,
+      "startMonth": 9,
+      "endMonth": 12,
+      "description": "Thời kỳ mưa lớn, bão và lũ ở miền Trung. Theo dõi bản tin của Trung tâm Dự báo khí tượng thủy văn quốc gia trước và trong chuyến đi.",
+      "tips": "Có thể ngập, chia cắt đường; mang áo mưa, đặt chỗ có thể hủy, lưu số khẩn cấp trong tab An toàn.",
+      "sourceUrl": "https://nchmf.gov.vn/",
+      "sourceNote": "Theo dõi dự báo, cảnh báo thiên tai: Trung tâm Dự báo Khí tượng Thủy văn quốc gia (nchmf.gov.vn)",
+      "places": []
+    },
+    {
+      "name": "Mùa mưa bão Đà Nẵng",
+      "formerNames": [
+        "Mùa mưa bão miền Trung"
+      ],
+      "kind": "Hazard",
+      "provinceId": 48,
+      "startMonth": 9,
+      "endMonth": 12,
+      "description": "Thời kỳ mưa lớn, bão và lũ ở miền Trung. Theo dõi bản tin của Trung tâm Dự báo khí tượng thủy văn quốc gia trước và trong chuyến đi.",
+      "tips": "Có thể ngập, chia cắt đường; mang áo mưa, đặt chỗ có thể hủy, lưu số khẩn cấp trong tab An toàn.",
+      "sourceUrl": "https://nchmf.gov.vn/",
+      "sourceNote": "Theo dõi dự báo, cảnh báo thiên tai: Trung tâm Dự báo Khí tượng Thủy văn quốc gia (nchmf.gov.vn)",
+      "places": []
+    },
+    {
+      "name": "Mùa mưa bão Quảng Trị",
+      "formerNames": [
+        "Mùa mưa bão miền Trung"
+      ],
+      "kind": "Hazard",
+      "provinceId": 44,
+      "startMonth": 9,
+      "endMonth": 12,
+      "description": "Thời kỳ mưa lớn, bão và lũ ở miền Trung. Theo dõi bản tin của Trung tâm Dự báo khí tượng thủy văn quốc gia trước và trong chuyến đi.",
+      "tips": "Có thể ngập, chia cắt đường; mang áo mưa, đặt chỗ có thể hủy, lưu số khẩn cấp trong tab An toàn.",
+      "sourceUrl": "https://nchmf.gov.vn/",
+      "sourceNote": "Theo dõi dự báo, cảnh báo thiên tai: Trung tâm Dự báo Khí tượng Thủy văn quốc gia (nchmf.gov.vn)",
+      "places": []
+    },
+    {
+      "name": "Mùa mưa lũ, sạt lở Lào Cai",
+      "formerNames": [
+        "Mùa mưa lũ, sạt lở vùng núi"
+      ],
+      "kind": "Hazard",
+      "provinceId": 15,
+      "startMonth": 6,
+      "endMonth": 9,
+      "description": "Mùa mưa ở vùng núi phía Bắc: nguy cơ lũ quét, sạt lở đất trên các cung đường đèo.",
+      "tips": "Tránh đi đèo khi mưa to kéo dài, không vượt ngầm tràn, hỏi tình hình đường trước khi đi.",
+      "sourceUrl": "https://nchmf.gov.vn/",
+      "sourceNote": "Theo dõi dự báo, cảnh báo thiên tai: Trung tâm Dự báo Khí tượng Thủy văn quốc gia (nchmf.gov.vn)",
+      "places": []
+    },
+    {
+      "name": "Mùa mưa lũ, sạt lở Tuyên Quang",
+      "formerNames": [
+        "Mùa mưa lũ, sạt lở vùng núi"
+      ],
+      "kind": "Hazard",
+      "provinceId": 8,
+      "startMonth": 6,
+      "endMonth": 9,
+      "description": "Mùa mưa ở vùng núi phía Bắc: nguy cơ lũ quét, sạt lở đất trên các cung đường đèo.",
+      "tips": "Tránh đi đèo khi mưa to kéo dài, không vượt ngầm tràn, hỏi tình hình đường trước khi đi.",
+      "sourceUrl": "https://nchmf.gov.vn/",
+      "sourceNote": "Theo dõi dự báo, cảnh báo thiên tai: Trung tâm Dự báo Khí tượng Thủy văn quốc gia (nchmf.gov.vn)",
+      "places": []
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "_comment": "Giá tham khảo mặc định theo loại địa điểm (cập nhật 13/12/2026 từ nguồn công khai). Chỉ dùng khi địa điểm chưa có giá cộng đồng và chưa có ước tính khu vực; luôn gắn nhãn 'Giá tham khảo'.",
+  "prices": [
+    {
+      "group": "Eatery",
+      "label": "Quán ăn",
+      "min": 25000,
+      "max": 80000,
+      "unit": "người",
+      "source": "Bus Hop – Vietnam Travel Costs 2026 Report (ẩm thực đường phố/quán bình dân)",
+      "sourceUrl": "https://bushop.com/vietnam/research/vietnam-travel-costs-a-data-driven-report-on-daily-budgets-prices-spending/",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "group": "Cafe",
+      "label": "Quán cà phê",
+      "min": 20000,
+      "max": 60000,
+      "unit": "người",
+      "source": "Bus Hop – Vietnam Travel Costs 2026 Report (cà phê nội địa/quán cà phê)",
+      "sourceUrl": "https://bushop.com/vietnam/research/vietnam-travel-costs-a-data-driven-report-on-daily-budgets-prices-spending/",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "group": "Restaurant",
+      "label": "Nhà hàng",
+      "min": 80000,
+      "max": 200000,
+      "unit": "người",
+      "source": "Bus Hop – Vietnam Travel Costs 2026 Report (nhà hàng địa phương)",
+      "sourceUrl": "https://bushop.com/vietnam/research/vietnam-travel-costs-a-data-driven-report-on-daily-budgets-prices-spending/",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "group": "Attraction",
+      "label": "Điểm tham quan (vé vào cửa)",
+      "min": 90000,
+      "max": 200000,
+      "unit": "vé",
+      "source": "Bus Hop – Vietnam Travel Costs 2026 Report (Củ Chi, Hội An, Mỹ Sơn, Đại Nội Huế)",
+      "sourceUrl": "https://bushop.com/vietnam/research/vietnam-travel-costs-a-data-driven-report-on-daily-budgets-prices-spending/",
+      "verifiedAt": "2026-12-13"
+    },
+    {
+      "group": "LodgingNight",
+      "label": "Khách sạn, nhà nghỉ",
+      "min": 250000,
+      "max": 700000,
+      "unit": "đêm",
+      "source": "The Currency Shop – Vietnam 2026 Guide (lưu trú phổ thông đến trung cấp)",
+      "sourceUrl": "https://www.thecurrencyshop.com.au/guides/spending-money-how-much-for-vietnam",
+      "verifiedAt": "2026-12-13"
+    }
+  ]
+}

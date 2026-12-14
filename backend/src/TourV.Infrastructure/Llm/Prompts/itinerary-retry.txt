@@ -1,0 +1,2 @@
+Phản hồi trước chưa đạt: {{error}}
+Hãy trả lại DUY NHẤT một đối tượng JSON đúng cấu trúc đã nêu: đúng {{days}} ngày, mỗi ngày {{itemsPerDay}} địa điểm khác nhau, chỉ dùng mã địa điểm trong danh sách.

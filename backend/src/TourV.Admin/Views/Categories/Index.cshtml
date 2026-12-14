@@ -1,0 +1,67 @@
+@model CategoryListViewModel
+@{
+    ViewData["Title"] = "Danh mục địa điểm";
+    var editing = Model.Form.Id is not null;
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <table class="table align-middle">
+            <thead class="table-light">
+            <tr><th>Thứ tự</th><th>Tên</th><th>Mã</th><th class="text-end">Địa điểm</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var c in Model.Categories)
+            {
+                <tr class="@(Model.Form.Id == c.Id ? "table-success" : "")">
+                    <td>@c.DisplayOrder</td>
+                    <td class="fw-semibold">@c.Name</td>
+                    <td><code>@c.Code</code></td>
+                    <td class="text-end">@c.PlaceCount.ToString("N0")</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-edit="@c.Id">Sửa</a>
+                        @if (c.PlaceCount == 0)
+                        {
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-outline-danger" data-confirm="Xóa danh mục @c.Name?" onclick="return confirm(this.dataset.confirm)">Xóa</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <p class="small text-muted">Mã danh mục được dùng khi ánh xạ dữ liệu OpenStreetMap (ví dụ <code>cafe</code>, <code>food</code>), nên hạn chế đổi mã của danh mục có sẵn.</p>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header fw-semibold">@(editing ? "Sửa danh mục" : "Thêm danh mục")</div>
+            <div class="card-body">
+                <form asp-action="Save" method="post" class="vstack gap-3">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <input type="hidden" asp-for="Form.Id" />
+                    <div>
+                        <label class="form-label" asp-for="Form.Name">Tên</label>
+                        <input class="form-control" asp-for="Form.Name" maxlength="100" />
+                        <span class="text-danger small" asp-validation-for="Form.Name"></span>
+                    </div>
+                    <div>
+                        <label class="form-label" asp-for="Form.Code">Mã</label>
+                        <input class="form-control font-monospace" asp-for="Form.Code" placeholder="vd: night-market" />
+                        <span class="text-danger small" asp-validation-for="Form.Code"></span>
+                    </div>
+                    <div>
+                        <label class="form-label" asp-for="Form.DisplayOrder">Thứ tự hiển thị</label>
+                        <input class="form-control" asp-for="Form.DisplayOrder" type="number" />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success">@(editing ? "Lưu" : "Thêm")</button>
+                        @if (editing) { <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a> }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+@model IReadOnlyList<TourV.Application.Admin.HotlineReportRow>
+@{
+    ViewData["Title"] = "Báo số sai";
+}
+
+<a asp-action="Index" class="small text-decoration-none">‹ Danh bạ khẩn cấp</a>
+<h1 class="h3 mt-2 mb-3">Báo số sai</h1>
+<p class="text-muted small">Người dùng báo số không gọi được hoặc sai. Sửa số trong danh bạ (kèm nguồn), rồi đánh dấu “Đã sửa”.</p>
+
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateModel("Không có báo số sai nào đang chờ", "Khi người dùng báo một số gọi không được, báo cáo sẽ hiện ở đây.", Done: true))" />
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+            <tr><th>Số bị báo</th><th>Ghi chú của người dùng</th><th>Người báo</th><th>Lúc</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@r.HotlineId" class="fw-semibold text-decoration-none">@r.HotlineName</a>
+                        <div class="small">@r.Number@(r.ProvinceName is null ? "" : $" · {r.ProvinceName}")</div>
+                    </td>
+                    <td class="small">@(r.Note ?? "—")</td>
+                    <td class="small">@r.ReporterName</td>
+                    <td class="small text-nowrap">@AdminText.Local(r.CreatedAt)</td>
+                    <td class="text-nowrap text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@r.HotlineId">Sửa số</a>
+                        <form asp-action="ResolveReport" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <input type="hidden" name="fixedIt" value="true" />
+                            <button class="btn btn-sm btn-success">Đã sửa</button>
+                        </form>
+                        <form asp-action="ResolveReport" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <input type="hidden" name="fixedIt" value="false" />
+                            <button class="btn btn-sm btn-outline-secondary">Bỏ qua</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

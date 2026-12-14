@@ -1,0 +1,2 @@
+Phản hồi trước chưa đạt: {{error}}
+Hãy trả lại DUY NHẤT một đối tượng JSON đúng cấu trúc {"title":"...","content":"...","hashtags":["#...","#..."]}, không thêm chữ nào khác.

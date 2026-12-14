@@ -1,0 +1,115 @@
+@{
+    // Điều hướng một nguồn: thanh bên (desktop), bottom bar 4 mục + "Thêm" (điện thoại), ngăn kéo "Thêm".
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var status = Context.Request.Query["Status"].ToString();
+    var nav = new (string Label, string Controller, string Action, object? Route, string Icon, bool Bottom)[]
+    {
+        ("Tổng quan", "Home", "Index", null, "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10", true),
+        ("Kiểm duyệt", "Moderation", "Index", null, "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4", true),
+        ("Địa điểm", "Places", "Index", null, "M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z", true),
+        ("Duyệt đề xuất", "Places", "Pending", null, "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9", false),
+        ("Người dùng", "Users", "Index", null, "M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 19v-1a4 4 0 00-3-3.9M16 3.1a3.5 3.5 0 010 6.8", true),
+        ("Nội dung", "Content", "Index", null, "M4 5h16M4 10h16M4 15h10M4 20h7", false),
+        ("Danh bạ khẩn cấp", "Hotlines", "Index", null, "M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2", false),
+        ("Mùa du lịch", "Seasons", "Index", null, "M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3L4.9 4.9M19.1 19.1l-1.4-1.4M17.7 6.3l1.4-1.4M4.9 19.1l1.4-1.4M12 16a4 4 0 100-8 4 4 0 000 8z", false),
+        ("Danh mục", "Categories", "Index", null, "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", false),
+        ("Dữ liệu OSM", "Osm", "Index", null, "M12 3c4.4 0 8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3V6c0-1.7 3.6-3 8-3zM4 6c0 1.7 3.6 3 8 3s8-1.3 8-3M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3", false),
+    };
+    bool IsActive(string c, string a) =>
+        c == controller && (c != "Places" || (a == "Pending") == (status == "Pending"));
+    string Svg(string d) => $"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{d}\"/></svg>";
+    var moreActive = nav.Any(n => !n.Bottom && IsActive(n.Controller, n.Action));
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F9FBF8" />
+    <title>@ViewData["Title"] - TourV Quản trị</title>
+    <link rel="preload" href="~/fonts/BeVietnamPro-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/tourv-tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tourv-components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="visually-hidden-focusable btn btn-success m-2 position-absolute" href="#main">Bỏ qua tới nội dung</a>
+    <div class="tv-shell">
+        <aside class="tv-sidebar" aria-label="Điều hướng chính">
+            <a class="tv-brand" asp-controller="Home" asp-action="Index">TourV<small>Quản trị</small></a>
+            @foreach (var n in nav)
+            {
+                var on = IsActive(n.Controller, n.Action);
+                <a class="tv-nav-link @(on ? "active" : "")" aria-current="@(on ? "page" : null)" href="@Url.Action(n.Action, n.Controller, n.Route)">
+                    @Html.Raw(Svg(n.Icon))<span>@n.Label</span>
+                </a>
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="tv-sidebar-foot">
+                    <div class="small text-muted px-3 mb-2 text-truncate" title="@User.Identity.Name">@User.Identity.Name</div>
+                    <form asp-controller="Account" asp-action="Logout" method="post" data-no-loading>
+                        <button type="submit" class="btn btn-ghost w-100 justify-content-start">Đăng xuất</button>
+                    </form>
+                </div>
+            }
+        </aside>
+
+        <div class="tv-content">
+            <header class="tv-topbar">
+                <a class="tv-brand" asp-controller="Home" asp-action="Index">TourV<small>Quản trị</small></a>
+                <span class="small text-muted text-truncate">@ViewData["Title"]</span>
+            </header>
+            <main id="main" role="main" class="tv-main">
+                @* Thông báo thành công/lỗi hiện dạng toast (tourv-ui.js); vẫn đọc được khi tắt JavaScript. *@
+                @if (TempData["Success"] is string ok)
+                {
+                    <div class="alert alert-success" role="status" data-tv-flash="success">@ok</div>
+                }
+                @if (TempData["Error"] is string err)
+                {
+                    <div class="alert alert-danger" role="alert" data-tv-flash="error">@err</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <nav class="tv-bottombar" aria-label="Điều hướng nhanh">
+        @foreach (var n in nav.Where(x => x.Bottom))
+        {
+            var on = IsActive(n.Controller, n.Action);
+            <a class="@(on ? "active" : "")" aria-current="@(on ? "page" : null)" href="@Url.Action(n.Action, n.Controller, n.Route)">
+                @Html.Raw(Svg(n.Icon))<span>@n.Label</span>
+            </a>
+        }
+        <button type="button" class="@(moreActive ? "active" : "")" data-tv-drawer-open="tv-more" aria-controls="tv-more" aria-haspopup="dialog">
+            @Html.Raw(Svg("M5 12h.01M12 12h.01M19 12h.01"))<span>Thêm</span>
+        </button>
+    </nav>
+    <div id="tv-more" class="tv-drawer" role="dialog" aria-modal="true" aria-label="Tất cả mục quản trị" aria-hidden="true">
+        <div class="tv-drawer-handle"></div>
+        @foreach (var n in nav.Where(x => !x.Bottom))
+        {
+            var on = IsActive(n.Controller, n.Action);
+            <a class="tv-nav-link @(on ? "active" : "")" href="@Url.Action(n.Action, n.Controller, n.Route)">@Html.Raw(Svg(n.Icon))<span>@n.Label</span></a>
+        }
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Account" asp-action="Logout" method="post" class="mt-3 pt-3 border-top" data-no-loading>
+                <div class="small text-muted mb-2 text-truncate">@User.Identity.Name</div>
+                <button type="submit" class="btn btn-outline-secondary w-100">Đăng xuất</button>
+            </form>
+        }
+        <button type="button" class="btn btn-ghost w-100 mt-2" data-tv-drawer-close>Đóng</button>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/tourv-ui.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

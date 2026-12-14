@@ -1,0 +1,9 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<h1 class="h3 mb-3">Kiểm duyệt</h1>
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(action == "Index" ? "active" : "")" asp-action="Index">Báo cáo vi phạm</a></li>
+    <li class="nav-item"><a class="nav-link @(action == "Prices" ? "active" : "")" asp-action="Prices">Báo giá bất thường</a></li>
+    <li class="nav-item"><a class="nav-link @(action == "PlaceInfo" ? "active" : "")" asp-action="PlaceInfo">Sai thông tin địa điểm</a></li>
+</ul>
