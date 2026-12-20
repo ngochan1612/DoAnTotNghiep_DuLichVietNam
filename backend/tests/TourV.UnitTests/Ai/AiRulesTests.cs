@@ -26,6 +26,10 @@ public class PlaceRecommenderTests
         s.Components.S4Popularity.Should().Be(1);          // only candidate = max
         s.Components.S5Social.Should().Be(0.25);           // 1 of 4 followees
         s.Components.S6Season.Should().Be(0);              // not in season
+        s.Contributions.S2Distance.Should().BeApproximately(0.25 * 0.5 / 1.10, 1e-12);
+        var parts = s.Contributions;
+        Math.Round(parts.S1Interest + parts.S2Distance + parts.S3Quality + parts.S4Popularity + parts.S5Social + parts.S6Season, 4)
+            .Should().Be(s.Score);
         // default weights sum to 1.10 with S6 (P2) and are normalised
         s.Score.Should().BeApproximately((0.35 * 0.5 + 0.25 * 0.5 + 0.20 * 0.8 + 0.10 * 1 + 0.10 * 0.25) / 1.10, 1e-4);
     }
@@ -87,6 +91,36 @@ public class PlaceRecommenderTests
     {
         PlaceRecommender.FavouriteCategories([3, 3, 5, 2, 2, 2, 7, 7, 1, 1]).Should().Equal(2, 1, 3);
         PlaceRecommender.FavouriteCategories([4]).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Equal_numeric_tag_and_category_ids_remain_distinct()
+    {
+        var candidate = Place([], 7, null);
+        var ranked = PlaceRecommender.Rank([candidate], new UserTaste([7, 7], [], 0), new(), 1);
+        ranked.Single().Components.S1Interest.Should().Be(0);
+        ranked.Single().Components.S4Popularity.Should().Be(0);
+    }
+
+    [Fact]
+    public void Zero_weight_sum_uses_defaults_and_empty_pool_stays_empty()
+    {
+        var zero = new RecommendationWeights { Interest = 0, Distance = 0, Quality = 0, Popularity = 0, Social = 0, Season = 0 };
+        var candidate = Place([], 1, null);
+        PlaceRecommender.Rank([], Taste, zero, 10).Should().BeEmpty();
+        PlaceRecommender.Rank([candidate], Taste, zero, 1)
+            .Should().Equal(PlaceRecommender.Rank([candidate], Taste, new(), 1));
+    }
+
+    [Fact]
+    public void Pool_maximum_changes_popularity_without_changing_the_place()
+    {
+        var target = Place([10], 3, 1.0724, rating: 4.1755, checkIns: 26, posts: 8);
+        var taste = new UserTaste([1, 5, 8], [3], 1);
+        double Score(int maximum) => PlaceRecommender.Rank([target, Place([], 2, null, checkIns: maximum)], taste, new(), 2)
+            .Single(x => x.PlaceId == target.PlaceId).Score;
+        Score(103).Should().Be(0.4903);
+        Score(66).Should().Be(0.4976);
     }
 }
 

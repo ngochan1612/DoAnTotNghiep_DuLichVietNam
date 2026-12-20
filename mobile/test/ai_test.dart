@@ -27,6 +27,8 @@ void main() {
         'latitude': 10.05, 'longitude': 104.03, 'rating': 4.2, 'ratingCount': 3, 'distanceKm': 1.2,
       },
       'score': 0.81,
+      'contributions': {'s1Interest': 0.15, 's2Distance': 0.20, 's3Quality': 0.17, 's4Popularity': 0.10, 's5Social': 0.09, 's6Season': 0.10},
+      'demoSignals': {'reviews': true, 'posts': true},
       'components': {'s1Interest': 0.5, 's2Distance': 0.9, 's3Quality': 0.84, 's4Popularity': 1, 's5Social': 0.25, 's6Season': 1},
       'reasons': ['Hợp sở thích: Biển', 'Đang vào mùa khô'],
     });
@@ -36,6 +38,10 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Phù hợp 81/100'));
+    await tester.pumpAndSettle();
+    expect(find.text('20,00 điểm'), findsOneWidget);
+    expect(find.textContaining('có đánh giá, bài viết từ tài khoản mô phỏng'), findsOneWidget);
   });
 
   test('AI draft toJson recomputes cost after editing items', () {

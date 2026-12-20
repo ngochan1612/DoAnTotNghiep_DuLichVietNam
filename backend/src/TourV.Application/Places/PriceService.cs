@@ -15,7 +15,7 @@ public sealed record HotlineRefDto(int Id, string Name, string Number);
 /// <summary>Stats of one item type: only when ≥ 5 approved reports in the last 6 months (median and P10-P90).</summary>
 public sealed record PriceStatDto(PriceItemType ItemType, int Count, bool EnoughData, double? Median, double? P10, double? P90);
 public sealed record PriceReportDto(Guid Id, PriceItemType ItemType, string ItemName, long Price, DateOnly PaidAt, bool HasReceipt,
-    bool VerifiedByLocation, PriceReportStatus Status, DateTime CreatedAt);
+    bool VerifiedByLocation, PriceReportStatus Status, DateTime CreatedAt, bool Simulated = false);
 /// <summary>
 /// Area estimate for an item type the place has fewer than 5 reports for: median of same-category places within
 /// <see cref="RadiusKm"/> (Nearby) or in the province (Province). Count reports from PlaceCount places.
@@ -28,7 +28,7 @@ public sealed record PriceEstimateDto(PriceItemType ItemType, PriceEstimateScope
 }
 
 public sealed record PriceBoardDto(IReadOnlyList<PriceStatDto> Stats, IReadOnlyList<PriceReportDto> Recent, HotlineRefDto? TourismHotline,
-    int MinReports, int WindowMonths, IReadOnlyList<PriceEstimateDto> Estimates);
+    int MinReports, int WindowMonths, IReadOnlyList<PriceEstimateDto> Estimates, DefaultPriceRange? CatalogPrice = null);
 
 /// <summary>OcrPrice: what on-device OCR read from the receipt before the user checked it (only for the OCR accuracy metric).</summary>
 public sealed record CreatePriceReportRequest(PriceItemType ItemType, string ItemName, long Price, DateOnly PaidAt, double? Latitude,
@@ -52,7 +52,7 @@ public interface IPlaceInsightsService
     Task<PriceHotspotsDto> HotspotsAsync(int? provinceId, CancellationToken ct);
 }
 
-public sealed class PlaceInsightsService(IAppDbContext db, IMediaStorage media, TimeProvider clock) : IPlaceInsightsService
+public sealed class PlaceInsightsService(IAppDbContext db, IMediaStorage media, TimeProvider clock, IDefaultPriceTable catalog) : IPlaceInsightsService
 {
     private DateOnly Today => VietnamTime.Today(clock);
 
@@ -60,14 +60,14 @@ public sealed class PlaceInsightsService(IAppDbContext db, IMediaStorage media, 
     private IQueryable<PriceReport> InWindow(Guid placeId)
     {
         var since = PriceRules.WindowStart(Today);
-        return db.PriceReports.AsNoTracking()
+        return CommunityPrices.Reports(db)
             .Where(r => r.PlaceId == placeId && r.Status == PriceReportStatus.Approved && r.PaidAt >= since);
     }
 
     public async Task<PriceBoardDto> PricesAsync(Guid placeId, CancellationToken ct)
     {
         var place = await db.Places.AsNoTracking().Where(p => p.Id == placeId && p.Status == PlaceStatus.Approved && !p.Category.IsEmergency)
-            .Select(p => new { p.ProvinceId, p.CategoryId, Lat = p.Location.Y, Lng = p.Location.X }).FirstOrDefaultAsync(ct)
+            .Select(p => new { p.Name, p.Category.Code, p.ProvinceId, p.CategoryId, Lat = p.Location.Y, Lng = p.Location.X }).FirstOrDefaultAsync(ct)
             ?? throw AppException.NotFound(Messages.PlaceNotFound);
         var provinceId = place.ProvinceId;
         var rows = await InWindow(placeId).Select(r => new { r.ItemType, r.Price }).ToListAsync(ct);
@@ -85,10 +85,11 @@ public sealed class PlaceInsightsService(IAppDbContext db, IMediaStorage media, 
         var recent = await db.PriceReports.AsNoTracking().Where(r => r.PlaceId == placeId && r.Status == PriceReportStatus.Approved)
             .OrderByDescending(r => r.PaidAt).ThenByDescending(r => r.CreatedAt).Take(10)
             .Select(r => new PriceReportDto(r.Id, r.ItemType, r.ItemName, r.Price, r.PaidAt, r.ReceiptImageUrl != null, r.DistanceMeters != null,
-                r.Status, r.CreatedAt))
+                r.Status, r.CreatedAt, db.Users.Any(u => u.Id == r.UserId && u.Email != null && u.Email.EndsWith(CommunityPrices.DemoSuffix))))
             .ToListAsync(ct);
         return new PriceBoardDto(stats, recent, await HotlineAsync(provinceId, ct), PriceRules.MinReportsForStats, PriceRules.WindowMonths,
-            estimates);
+            estimates, ready.Contains(Ai.TripBudget.MainItemType(place.Code)) || estimates.Any(e => e.ItemType == Ai.TripBudget.MainItemType(place.Code))
+                ? null : DefaultPriceRules.Find(catalog.Items, DefaultPriceRules.GroupFor(place.Code, place.Name)));
     }
 
     public async Task<PriceHotspotsDto> HotspotsAsync(int? provinceId, CancellationToken ct)
@@ -134,6 +135,8 @@ public sealed class PlaceInsightsService(IAppDbContext db, IMediaStorage media, 
     public async Task<PriceCheckDto> CheckAsync(Guid placeId, PriceItemType itemType, long price, CancellationToken ct)
     {
         var provinceId = await VisiblePlaceProvinceAsync(placeId, ct);
+        if (!Enum.IsDefined(itemType) || price <= 0 || price > PriceRules.MaxPrice)
+            throw AppException.Validation(new Dictionary<string, string[]> { ["price"] = [Messages.PriceInvalid] });
         var median = await MedianAsync(placeId, itemType, ct);
         var unusual = PriceRules.IsUnusual(price, median);
         return new PriceCheckDto(median, unusual, unusual ? await HotlineAsync(provinceId, ct) : null);

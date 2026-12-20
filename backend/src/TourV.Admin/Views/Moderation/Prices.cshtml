@@ -36,6 +36,7 @@ else
                     <td><a asp-controller="Places" asp-action="Edit" asp-route-id="@r.PlaceId">@r.PlaceName</a></td>
                     <td>
                         @r.ItemName
+                        <small>@(r.Simulated ? "Giá mô phỏng" : "Cộng đồng đóng góp")</small>
                         <div class="small text-muted">@AdminText.PriceType(r.ItemType) · trả ngày @r.PaidAt.ToString("dd/MM/yyyy")</div>
                     </td>
                     <td class="text-end fw-semibold">@AdminText.Vnd(r.Price)</td>

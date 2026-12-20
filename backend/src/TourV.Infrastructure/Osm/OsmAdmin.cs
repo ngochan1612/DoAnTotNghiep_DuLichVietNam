@@ -21,8 +21,9 @@ public sealed record OsmImportRequest(string Name, int? MaxPerProvince, bool Enr
 /// Hangfire job in the API process; the admin page shows the last result. The import is idempotent (OsmId), places edited
 /// by an admin are kept.
 /// </summary>
-public sealed class OsmAdminService(IConfiguration config, IHostEnvironment env, IBackgroundJobClient jobs)
+public sealed class OsmAdminService(IConfiguration config, IHostEnvironment env, IBackgroundJobClient? jobs = null)
 {
+    private IBackgroundJobClient Jobs => jobs ?? throw new InvalidOperationException("OSM background jobs require Hangfire:Enabled=true.");
     private string DataRoot => DataPaths.FindDataRoot(config, env) ?? throw new InvalidOperationException("Folder 'data' not found (Seed:DataPath)");
 
     /// <summary>Province boundaries are fetched by the "fetch-boundaries" command (GeoJSON per province), not imported as places.</summary>
@@ -49,14 +50,14 @@ public sealed class OsmAdminService(IConfiguration config, IHostEnvironment env,
     {
         if (!IsValidName(name) || name == BoundariesQuery || !File.Exists(Path.Combine(DataRoot, "osm", name + ".overpassql")))
             throw new ArgumentException("Unknown query", nameof(name));
-        jobs.Enqueue<OsmJobs>(j => j.FetchAsync(name, CancellationToken.None));
+        Jobs.Enqueue<OsmJobs>(j => j.FetchAsync(name, CancellationToken.None));
     }
 
     public void StartImport(OsmImportRequest request)
     {
         if (!IsValidName(request.Name) || !File.Exists(Path.Combine(DataRoot, "osm", "raw", request.Name + ".json")))
             throw new ArgumentException("Unknown file", nameof(request));
-        jobs.Enqueue<OsmJobs>(j => j.ImportAsync(request.Name, request.MaxPerProvince, request.Enrich, request.DryRun, CancellationToken.None));
+        Jobs.Enqueue<OsmJobs>(j => j.ImportAsync(request.Name, request.MaxPerProvince, request.Enrich, request.DryRun, CancellationToken.None));
     }
 }
 

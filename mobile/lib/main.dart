@@ -8,15 +8,43 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/scroll_behavior.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Lưu cục bộ (Hive): danh bạ khẩn cấp offline (AT03) và SOS chờ gửi khi mất mạng (AT02).
-  await LocalStore.init();
-  // Thông báo đẩy FCM (XH07, AT02): chỉ khi có android/app/google-services.json.
-  await initFirebase();
-  runApp(const ProviderScope(child: TourVApp()));
+  runApp(const _Startup());
 }
 
+class _Startup extends StatefulWidget {
+  const _Startup();
+
+  @override
+  State<_Startup> createState() => _StartupState();
+}
+
+class _StartupState extends State<_Startup> {
+  late Future<void> _ready = _initialize();
+
+  Future<void> _initialize() async {
+    await LocalStore.init();
+    await initFirebase();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<void>(
+        future: _ready,
+        builder: (context, result) {
+          if (result.connectionState == ConnectionState.done && !result.hasError) {
+            return const ProviderScope(child: TourVApp());
+          }
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Scaffold(body: Center(child: result.hasError
+                ? TextButton(onPressed: () => setState(() => _ready = _initialize()),
+                    child: const Text('Không thể mở ứng dụng. Thử lại'))
+                : const CircularProgressIndicator(semanticsLabel: 'Đang mở TourV'))),
+          );
+        },
+      );
+}
 class TourVApp extends ConsumerWidget {
   const TourVApp({super.key});
 

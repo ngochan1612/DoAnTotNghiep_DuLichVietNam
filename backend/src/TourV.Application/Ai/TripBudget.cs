@@ -32,13 +32,14 @@ public static class TripBudget
     };
 
     /// <summary>
-    /// Median of the main item type; otherwise of another visit price (food, drink, ticket, room), never parking or other.
+    /// Median of the main item type. Food and drink can substitute for another per-person meal estimate.
     /// Null without enough approved reports (≥ 5 in 6 months). Rounded to 1,000 VND.
     /// </summary>
     public static long? ReferencePrice(string categoryCode, IEnumerable<(PriceItemType Type, long Price)> approvedInWindow)
     {
         var medians = approvedInWindow
-            .Where(x => x.Type is not (PriceItemType.Parking or PriceItemType.Other))
+            .Where(x => x.Type == MainItemType(categoryCode) ||
+                (categoryCode is "cafe" or "food" && x.Type is PriceItemType.Food or PriceItemType.Drink))
             .GroupBy(x => x.Type)
             .Select(g => (Type: g.Key, Summary: PriceStatistics.Compute(g.Select(x => x.Price).ToList())))
             .Where(x => x.Summary is not null)

@@ -271,6 +271,10 @@ class PriceBoardView extends StatelessWidget {
       Text(S.priceBoardIntro(board.windowMonths), style: theme.textTheme.labelSmall?.copyWith(color: Colors.grey.shade700)),
       const SizedBox(height: 8),
       if (board.stats.isEmpty) Text(S.noPrices, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey.shade700)),
+      if (board.catalogPrice case final p?)
+        ListTile(contentPadding: EdgeInsets.zero,
+          title: Text("Giá tham khảo: ${formatVnd(p['min'])} – ${formatVnd(p['max'])}/${p['unit']}"),
+          subtitle: Text("${p['source'] ?? ''} ${p['verifiedAt'] ?? ''}")),
       for (final s in board.stats) PriceStatTile(stat: s, minReports: board.minReports, estimate: board.estimateFor(s.itemType)),
       // Loại chưa có báo giá nào ở đây nhưng các nơi cùng loại gần đó đã có: chỉ hiện ước tính khu vực.
       for (final e in board.estimates)
@@ -351,6 +355,8 @@ class _RecentPriceTile extends StatelessWidget {
         title: Text(report.itemName),
         subtitle: Text([
           formatDay(report.paidAt),
+          report.simulated ? 'Giá mô phỏng' : 'Cộng đồng đóng góp',
+          if (report.status == 'approved') 'Đã duyệt',
           if (report.verifiedByLocation) S.priceByGps,
           if (report.hasReceipt) S.priceByReceipt,
         ].join(' · ')),

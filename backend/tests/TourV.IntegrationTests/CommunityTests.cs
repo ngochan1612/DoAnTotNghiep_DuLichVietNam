@@ -73,13 +73,16 @@ public class CommunityTests(ApiFactory factory)
         await _http.SendAsync(HttpMethod.Post, $"/api/v1/itineraries/{it.Id}/days/{it.Days[0].Id}/items", user, new AddItemRequest(stop, null, 60, null))
             .ReadAsync<ItineraryDto>();
 
-        // The shipped seed file has no prices yet: nothing is shown.
+        // The HTTP response uses the reference table configured for this host.
         var plain = await _http.SendAsync(HttpMethod.Get, $"/api/v1/itineraries/{it.Id}/lodging", user).ReadAsync<ItineraryLodgingDto>();
         var row = plain.Days[0].Places.Should().ContainSingle(p => p.PlaceId == stay).Subject;
-        (row.RoomPrice, row.RoomPriceEstimate, row.DefaultRoomPriceMin).Should().Be((null, null, null));
+        row.RoomPrice.Should().BeNull();
+        row.RoomPriceEstimate.Should().BeNull();
 
         using var scope = factory.Services.CreateScope();
         var sp = scope.ServiceProvider;
+        var range = DefaultPriceRules.Find(sp.GetRequiredService<IDefaultPriceTable>().Items, DefaultPriceGroup.LodgingNight);
+        (row.DefaultRoomPriceMin, row.DefaultRoomPriceMax).Should().Be((range?.Min, range?.Max));
         var service = new ItineraryLodgingService(sp.GetRequiredService<TourV.Application.Abstractions.IAppDbContext>(),
             sp.GetRequiredService<IItineraryService>(), sp.GetRequiredService<IGlobalRatingProvider>(), TimeProvider.System,
             new FixedDefaults(new DefaultPriceRange(DefaultPriceGroup.Eatery, 30_000, 60_000, "người", null, null),

@@ -15,7 +15,7 @@ public static class ReferencePrices
     {
         var ids = categoryOf.Keys.ToList();
         var since = PriceRules.WindowStart(today);
-        var reports = await db.PriceReports.AsNoTracking()
+        var reports = await TourV.Application.Places.CommunityPrices.Reports(db)
             .Where(r => ids.Contains(r.PlaceId) && r.Status == PriceReportStatus.Approved && r.PaidAt >= since)
             .Select(r => new { r.PlaceId, r.ItemType, r.Price }).ToListAsync(ct);
         var prices = new Dictionary<Guid, long>();

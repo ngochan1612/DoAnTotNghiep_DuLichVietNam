@@ -15,6 +15,9 @@ class PlacesRepository {
 
   final Dio _dio;
 
+  Future<Map<String, dynamic>> tripEstimate(Map<String, int> quantities) =>
+      _get('/api/v1/prices/estimate', quantities);
+
   Future<List<Province>> provinces() async =>
       (await _getList('/api/v1/provinces')).map(Province.fromJson).toList();
 

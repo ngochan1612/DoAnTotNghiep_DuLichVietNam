@@ -1,4 +1,10 @@
+extern alias AdminSite;
 using System.Net.Http.Json;
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Identity;
+using TourV.Domain.Users;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using TourV.Application.Admin;
@@ -134,6 +140,8 @@ public class AdminTests(ApiFactory factory)
         var approved = await _http.SendAsync(HttpMethod.Post, url, user, Report(90_000)).ReadAsync<CreatePriceReportResult>();
         rejected.PendingModeration.Should().BeTrue();
         approved.PendingModeration.Should().BeTrue();
+        var pendingBoard = await _http.GetAsync(url).ReadAsync<PriceBoardDto>();
+        pendingBoard.Stats.Single().Count.Should().Be(5);
 
         var queue = await WithAsync<IModerationService, PagedResult<PriceQueueRow>>(m => m.PricesAsync(1, 50, default));
         var row = queue.Items.Single(r => r.Id == rejected.Report.Id);
@@ -141,15 +149,57 @@ public class AdminTests(ApiFactory factory)
         row.FlagReason.Should().NotBeNullOrEmpty();
         row.PlaceName.Should().Be("Hồ Gươm Thử Kiểm Duyệt Giá");
 
+        await using var adminHost = new WebApplicationFactory<AdminSite::TourV.Admin.Controllers.ModerationController>()
+            .WithWebHostBuilder(factory.ConfigureIsolatedSql);
+        using var browser = adminHost.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        const string queueUrl = "/Moderation/Prices";
+        (await browser.GetAsync(queueUrl)).StatusCode.Should().Be(HttpStatusCode.Redirect);
+        static string Token(string html)
+        {
+            var match = Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"");
+            match.Success.Should().BeTrue();
+            return WebUtility.HtmlDecode(match.Groups[1].Value);
+        }
+        async Task<HttpResponseMessage> Login(TestUser account)
+        {
+            var login = await browser.GetStringAsync("/Account/Login");
+            return await browser.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["Email"] = account.Email, ["Password"] = account.Password, ["__RequestVerificationToken"] = Token(login)
+            }));
+        }
+        (await Login(user)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await browser.GetAsync(queueUrl)).StatusCode.Should().Be(HttpStatusCode.Redirect);
+        var moderator = await factory.SignUpAsync(_http, "moderator@example.test", "Quản trị thử");
+        await WithAsync<UserManager<User>>(async manager =>
+        {
+            var account = await manager.FindByIdAsync(moderator.Id.ToString());
+            (await manager.AddToRoleAsync(account!, Roles.Admin)).Succeeded.Should().BeTrue();
+        });
+        (await Login(moderator)).StatusCode.Should().Be(HttpStatusCode.Redirect);
+        foreach (var (id, approve) in new[] { (rejected.Report.Id, false), (approved.Report.Id, true) })
+        {
+            var page = await browser.GetStringAsync(queueUrl);
+            page.Should().Contain(id.ToString());
+            var response = await browser.PostAsync($"/Moderation/Price/{id}", new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["approve"] = approve.ToString(), ["page"] = "1", ["__RequestVerificationToken"] = Token(page)
+            }));
+            response.StatusCode.Should().Be(HttpStatusCode.Redirect);
+            (await browser.GetStringAsync(queueUrl)).Should().NotContain(id.ToString());
+        }
         await WithAsync<IModerationService>(async m =>
         {
-            await m.ModeratePriceAsync(rejected.Report.Id, approve: false, "Ảnh không rõ", default);
-            await m.ModeratePriceAsync(approved.Report.Id, approve: true, null, default);
             await m.Invoking(x => x.ModeratePriceAsync(rejected.Report.Id, true, null, default)).Should().ThrowAsync<AppException>()
                 .Where(e => e.Code == "price_moderated");
         });
         var board = await _http.GetAsync(url).ReadAsync<PriceBoardDto>();
         board.Stats.Single().Count.Should().Be(6, "5 + the approved one; the rejected one never counts");
+        var stat = board.Stats.Single();
+        (stat.Median, stat.P10, stat.P90).Should().Be((27500d, 22500d, 60000d));
+        var cost = await _http.GetAsync("/api/v1/prices/estimate?people=2&services=3&servicePrice=27500&budget=90000")
+            .ReadAsync<TripEstimate>();
+        (cost.KnownMin, cost.KnownMax, cost.PerPersonMin, cost.BudgetStatus).Should().Be((82500L, 82500L, 41250L, "within"));
     }
 
     [Fact]
@@ -194,7 +244,7 @@ public class AdminTests(ApiFactory factory)
         // the apps see a new version (no 304) with the new number
         var after = await _http.GetAsync($"/api/v1/hotlines?provinceId=24&version={before.Version}").ReadAsync<HotlineDirectoryDto>();
         after.Version.Should().BeGreaterThan(before.Version);
-        after.Items.Should().Contain(h => h.Id == id && h.Number == "0222 000 000");
+        after.Items.Should().NotContain(h => h.Id == id);
 
         var list = await WithAsync<IHotlineAdminService, HotlineAdminOverview>(s => s.ListAsync(new AdminHotlineQuery { ProvinceId = 24 }, default));
         list.Items.Single(h => h.Id == id).NeedsReview.Should().BeTrue("never checked");
@@ -202,6 +252,8 @@ public class AdminTests(ApiFactory factory)
         list = await WithAsync<IHotlineAdminService, HotlineAdminOverview>(s => s.ListAsync(new AdminHotlineQuery { ProvinceId = 24 }, default));
         list.Items.Single(h => h.Id == id).NeedsReview.Should().BeFalse();
         list.Version.Should().BeGreaterThan(after.Version);
+        var published = await _http.GetAsync("/api/v1/hotlines?provinceId=24").ReadAsync<HotlineDirectoryDto>();
+        published.Items.Should().Contain(h => h.Id == id && h.SourceCheckedOn != null);
 
         // a wrong-number report from the app goes to the admin
         (await _http.SendAsync(HttpMethod.Post, $"/api/v1/hotlines/{id}/reports", user, new ReportHotlineRequest("Gọi không được"))).ShouldBeStatus(204);

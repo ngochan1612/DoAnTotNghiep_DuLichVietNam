@@ -33,7 +33,7 @@ public sealed class DefaultPriceCatalog(IConfiguration config, IHostEnvironment 
         return list;
     }
 
-    private sealed record Entry(string? Group, long? Min, long? Max, string? Unit, string? Source, string? SourceUrl);
+    private sealed record Entry(string? Group, long? Min, long? Max, string? Unit, string? Source, string? SourceUrl, DateOnly? VerifiedAt);
 
     private sealed record CatalogFile(List<Entry>? Prices);
 
@@ -50,7 +50,7 @@ public sealed class DefaultPriceCatalog(IConfiguration config, IHostEnvironment 
         .Select(e => new DefaultPriceRange(Enum.Parse<DefaultPriceGroup>(e.Group!, ignoreCase: true), e.Min!.Value, e.Max!.Value,
             string.IsNullOrWhiteSpace(e.Unit) ? "người" : e.Unit.Trim(),
             string.IsNullOrWhiteSpace(e.Source) ? null : e.Source.Trim(),
-            Uri.TryCreate(e.SourceUrl, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" ? u.ToString() : null))
+            Uri.TryCreate(e.SourceUrl, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" ? u.ToString() : null, e.VerifiedAt))
         .GroupBy(r => r.Group).Select(g => g.First())
         .ToList();
 }

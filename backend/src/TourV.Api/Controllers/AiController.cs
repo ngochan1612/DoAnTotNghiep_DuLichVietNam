@@ -17,6 +17,10 @@ public sealed class AiController(IRecommendationService recommendations, IItiner
     public Task<ChatReplyDto> Chat(ChatRequest request, CancellationToken ct) => chat.ReplyAsync(User.GetUserId(), request, ct);
 
     /// <summary>AI03: title, short description and hashtags for a post about the tagged places (a suggestion, 10 per hour).</summary>
+    [HttpPost("ai/post-suggestion/preview")]
+    public async Task<IActionResult> PostPreview(PostSuggestionRequest request, CancellationToken ct) =>
+        Ok(new { content = await postWriting.PreviewAsync(request, ct) });
+
     [HttpPost("ai/post-suggestion")]
     public Task<PostSuggestionDto> PostSuggestion(PostSuggestionRequest request, CancellationToken ct) =>
         postWriting.SuggestAsync(User.GetUserId(), request, ct);

@@ -107,6 +107,18 @@ public sealed class PlaceInsightsController(IPlaceInsightsService insights) : Co
 public sealed class PricesController(IPlaceInsightsService insights) : ControllerBase
 {
     /// <summary>Places where ≥ 2 and ≥ 20% of the approved reports of the last 6 months are above 1.5 × the reference median.</summary>
+    [HttpGet("estimate")]
+    [AllowAnonymous]
+    public ActionResult<TripEstimate> Estimate([FromQuery] TripEstimateRequest request, [FromServices] IDefaultPriceTable catalog)
+    {
+        if ((request.Rooms == 0) != (request.Nights == 0))
+        {
+            ModelState.AddModelError("rooms", "Nhập cả số phòng và số đêm lưu trú.");
+            return ValidationProblem(ModelState);
+        }
+        return TripEstimate.Calculate(request, catalog);
+    }
+
     [HttpGet("hotspots")]
     [AllowAnonymous]
     public Task<PriceHotspotsDto> Hotspots([FromQuery] int? provinceId, CancellationToken ct) => insights.HotspotsAsync(provinceId, ct);

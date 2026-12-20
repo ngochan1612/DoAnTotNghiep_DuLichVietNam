@@ -6,6 +6,7 @@ using TourV.Application.Ai;
 using TourV.Application.Itineraries;
 using TourV.Application.Journal;
 using TourV.Application.Recommendations;
+using TourV.Application.Social;
 using TourV.Application.Users;
 using TourV.Domain.Ai;
 using TourV.Domain.Places;
@@ -33,6 +34,12 @@ public partial class AiTests(ApiFactory factory)
         await db.SaveChangesAsync();
     }
 
+    private async Task<PostSuggestionRequest> ConsentAsync(TestUser user, PostSuggestionRequest request)
+    {
+        var response = await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/post-suggestion/preview", user, request);
+        response.EnsureSuccessStatusCode();
+        return request with { ApprovedContent = (await response.JsonAsync()).GetProperty("content").GetString() };
+    }
     [Fact]
     public async Task Recommendations_follow_interests_skip_visited_places_and_explain_themselves()
     {
@@ -90,9 +97,9 @@ public partial class AiTests(ApiFactory factory)
     public async Task Budget_and_specific_place_shape_the_candidates_and_the_cost_is_summed_by_the_backend()
     {
         var user = await factory.SignUpAsync(_http, "goiy.ai02.budget@example.com");
-        var waterfall = await factory.AddPlaceAsync("Thác Bản Giốc Thử AI", 22.85, 106.72, provinceId: 4);
-        var pricey = await factory.AddPlaceAsync("Khu Nghỉ Dưỡng Đắt Thử AI", 22.86, 106.72, provinceId: 4);
-        for (var i = 0; i < 4; i++) await factory.AddPlaceAsync($"Điểm Cao Bằng AI {i}", 22.84 + i * 0.01, 106.70, provinceId: 4);
+        var waterfall = await factory.AddPlaceAsync("Thác Bản Giốc Thử AI", 22.85, 106.72, provinceId: 4, categoryCode: "sightseeing");
+        var pricey = await factory.AddPlaceAsync("Khu Nghỉ Dưỡng Đắt Thử AI", 22.86, 106.72, provinceId: 4, categoryCode: "sightseeing");
+        for (var i = 0; i < 8; i++) await factory.AddPlaceAsync($"Điểm Cao Bằng AI {i}", 22.84 + i * 0.005, 106.70, provinceId: 4);
         using (var scope = factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -107,9 +114,9 @@ public partial class AiTests(ApiFactory factory)
             await db.SaveChangesAsync();
         }
 
+        const string budgetDraft = """{"days":[{"day":1,"items":[{"placeId":"p2"},{"placeId":"p3"},{"placeId":"p4"},{"placeId":"p5"}]},{"day":2,"items":[{"placeId":"p6"},{"placeId":"p7"},{"placeId":"p8"},{"placeId":"p9"}]}],"summary":"Cao Bằng."}""";
         // The model forgets the place the user asked for: it is added to day 1 anyway.
-        factory.Llm.Enqueue("{\"days\":[{\"day\":1,\"items\":[{\"placeId\":\"p2\"},{\"placeId\":\"p3\"},{\"placeId\":\"p4\"}]}," +
-                            "{\"day\":2,\"items\":[{\"placeId\":\"p5\"},{\"placeId\":\"p2\"}]}],\"summary\":\"Cao Bằng.\"}");
+        factory.Llm.Enqueue(budgetDraft);
         var draft = await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/itinerary-draft", user,
             new ItineraryDraftRequest(4, new DateOnly(2026, 12, 10), 2, BudgetVnd: 600_000, Destination: "ban gioc")).ReadAsync<ItineraryDraftDto>();
 
@@ -128,8 +135,7 @@ public partial class AiTests(ApiFactory factory)
         draft.Cost.EstimatedCostPerPerson.Should().Be(50_000);
 
         // 3 people share the 600.000 đ budget: 100.000 đ per person per day; the total is 3 × the cost per person.
-        factory.Llm.Enqueue("{\"days\":[{\"day\":1,\"items\":[{\"placeId\":\"p2\"},{\"placeId\":\"p3\"},{\"placeId\":\"p4\"}]}," +
-                            "{\"day\":2,\"items\":[{\"placeId\":\"p5\"},{\"placeId\":\"p2\"}]}],\"summary\":\"Cao Bằng.\"}");
+        factory.Llm.Enqueue(budgetDraft);
         var group = await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/itinerary-draft", user,
             new ItineraryDraftRequest(4, new DateOnly(2026, 12, 10), 2, BudgetVnd: 600_000, Destination: "ban gioc", PeopleCount: 3)).ReadAsync<ItineraryDraftDto>();
         var groupPrompt = factory.Llm.Calls[^1].System + string.Join("\n", factory.Llm.Calls[^1].Messages.Select(m => m.Content));
@@ -296,11 +302,16 @@ public partial class AiTests(ApiFactory factory)
         await TagAsync(market, "local-food");
         var pending = await factory.AddPlaceAsync("Quán Chưa Duyệt Viết Bài", 11.94, 108.43, PlaceStatus.Pending, provinceId: 68);
 
+        var calls = factory.Llm.Calls.Count;
+        (await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/post-suggestion", user,
+            new PostSuggestionRequest([market], "Bản nháp chưa đồng ý"))).ShouldBeStatus(400);
+        factory.Llm.Calls.Count.Should().Be(calls);
+
         factory.Llm.Enqueue(
             "Xin lỗi, đây là gợi ý: tiêu đề Chợ đêm",
             """{"title":"Đêm se lạnh ở chợ","content":"Mình dạo chợ đêm, mua vài món quà cho cả nhà.","hashtags":["#DaLat","Chợ đêm","#DaLat"]}""");
         var s = await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/post-suggestion", user,
-            new PostSuggestionRequest([market, pending], "đi cùng mẹ, mua mứt")).ReadAsync<PostSuggestionDto>();
+            await ConsentAsync(user, new PostSuggestionRequest([market, pending], "đi cùng mẹ, mua mứt"))).ReadAsync<PostSuggestionDto>();
 
         s.Title.Should().Be("Đêm se lạnh ở chợ");
         s.Hashtags.Should().Equal("#DaLat", "#Chợđêm");
@@ -310,6 +321,20 @@ public partial class AiTests(ApiFactory factory)
         prompt.Should().NotContain("Quán Chưa Duyệt", "only approved places are sent");
         prompt.Should().NotContain("viet.ai03@example.com").And.NotContain("Hoàng Viết Bài", "no personal data goes to the model");
 
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await db.Posts.AnyAsync(p => p.AuthorId == user.Id)).Should().BeFalse();
+        }
+
+        // An exhausted test provider returns an error; the user can still publish their edited draft.
+        (await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/post-suggestion", user,
+            await ConsentAsync(user, new PostSuggestionRequest([market], null)))).ShouldBeStatus(503);
+        var edited = s.Content + " Đây là phần mình chỉnh lại.";
+        var published = await _http.SendAsync(HttpMethod.Post, "/api/v1/posts", user,
+            new CreatePostRequest(edited, [market], null, null)).ReadAsync<PostDto>();
+        var saved = await _http.SendAsync(HttpMethod.Get, $"/api/v1/posts/{published.Id}", user).ReadAsync<PostDto>();
+        saved.Content.Should().Be(edited);
         // validation, then the per-kind hourly limit (itinerary drafts are counted separately)
         (await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/post-suggestion", user, new PostSuggestionRequest([], null))).ShouldBeStatus(400);
         using (var scope = factory.Services.CreateScope())
@@ -318,7 +343,7 @@ public partial class AiTests(ApiFactory factory)
             for (var i = 0; i < AiRequestLog.MaxPerHour; i++) db.AiRequestLogs.Add(new AiRequestLog { UserId = user.Id, Kind = AiKinds.Post, Model = "x" });
             await db.SaveChangesAsync();
         }
-        (await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/post-suggestion", user, new PostSuggestionRequest([market], null))).ShouldBeStatus(429);
+        (await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/post-suggestion", user, await ConsentAsync(user, new PostSuggestionRequest([market], null)))).ShouldBeStatus(429);
     }
 
     [Fact]
@@ -428,7 +453,7 @@ public partial class AiTests(ApiFactory factory)
         // AI03 must redact email and phone from the draft before calling the LLM.
         factory.Llm.Enqueue("""{"title":"Dạo hồ","content":"Đi dạo quanh hồ rất thoáng mát.","hashtags":["#HaNoi"]}""");
         await _http.SendAsync(HttpMethod.Post, "/api/v1/ai/post-suggestion", user,
-            new PostSuggestionRequest([placeId], "Liên hệ mình qua 0912 345 678 hoặc secret.user@example.com"))
+            await ConsentAsync(user, new PostSuggestionRequest([placeId], "Liên hệ mình qua 0912 345 678 hoặc secret.user@example.com")))
             .ReadAsync<PostSuggestionDto>();
         var postPrompt = string.Join('\n', factory.Llm.Calls[^1].Messages.Select(m => m.Content));
         postPrompt.Should().NotContain("0912 345 678").And.NotContain("secret.user@example.com").And.Contain("[đã ẩn]");

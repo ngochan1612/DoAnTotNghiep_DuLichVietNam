@@ -13,7 +13,7 @@ namespace TourV.Application.Safety;
 public sealed record EmergencyContactDto(Guid Id, string Name, string? Relation, string? PhoneNumber, UserSummaryDto? User);
 public sealed record AddEmergencyContactRequest(Guid? ContactUserId, string? PhoneNumber, string Name, string? Relation);
 
-public sealed record HotlineDto(int Id, string Name, string Number, HotlineType Type, int? ProvinceId, string? ProvinceName, DateTime? VerifiedAt);
+public sealed record HotlineDto(int Id, string Name, string Number, HotlineType Type, int? ProvinceId, string? ProvinceName, DateTime? VerifiedAt, string? SourceUrl = null, DateOnly? SourceCheckedOn = null);
 /// <summary>AT03 directory: 112 first, then other national numbers, then the province tourism hotline(s).</summary>
 public sealed record HotlineDirectoryDto(int Version, IReadOnlyList<HotlineDto> Items);
 public sealed record FacilityDto(Guid Id, string Name, string Category, string? Phone, string? Address, double Latitude, double Longitude, double DistanceKm);
@@ -94,6 +94,44 @@ public interface IHotlineService
     Task ReportAsync(Guid userId, int hotlineId, ReportHotlineRequest request, CancellationToken ct);
 }
 
+internal static class HotlinePublication
+{
+    private sealed record Entry(int ProvinceId, string Name, string Number);
+    private sealed record DirectorySource(DateOnly CheckedOn, string Source, List<Entry> Entries);
+    private static readonly DirectorySource Traffic = ReadTraffic();
+
+    private static DirectorySource ReadTraffic()
+    {
+        using var stream = typeof(HotlinePublication).Assembly.GetManifestResourceStream("TourV.TrafficHotlines");
+        return System.Text.Json.JsonSerializer.Deserialize<DirectorySource>(stream!)!;
+    }
+
+    internal static HotlineDto? PublicEntry(Hotline h, string? provinceName)
+    {
+        string? source;
+        DateOnly checkedOn;
+        if (h.Type == HotlineType.National && h.ProvinceId is null && h.Number == Hotline.GeneralEmergencyNumber)
+        {
+            source = "https://congbao.chinhphu.vn/van-ban/quyet-dinh-so-2023-qd-ttg-46258.htm";
+            checkedOn = new DateOnly(2026, 12, 20);
+        }
+        else if (h.Type == HotlineType.Other && h.SourceUrl == Traffic.Source &&
+            Traffic.Entries.Any(e => e.ProvinceId == h.ProvinceId && e.Number == h.Number && e.Name == h.Name))
+        {
+            source = Traffic.Source;
+            checkedOn = Traffic.CheckedOn;
+        }
+        else if (h.VerifiedAt is DateTime verified && Uri.TryCreate(h.SourceUrl, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps)
+        {
+            source = h.SourceUrl;
+            checkedOn = DateOnly.FromDateTime(verified);
+        }
+        else return null;
+
+        return new(h.Id, h.Name, h.Number, h.Type, h.ProvinceId, provinceName, h.VerifiedAt, source, checkedOn);
+    }
+}
 public sealed class HotlineService(IAppDbContext db) : IHotlineService
 {
     public async Task<int> CurrentVersionAsync(CancellationToken ct) =>
@@ -109,7 +147,7 @@ public sealed class HotlineService(IAppDbContext db) : IHotlineService
             .OrderByDescending(r => r.h.Number == "112")       // 112 always first
             .ThenBy(r => r.h.Type == HotlineType.National ? 0 : r.h.Type == HotlineType.ProvinceTourism ? 1 : 2)
             .ThenBy(r => r.h.DisplayOrder).ThenBy(r => r.h.Name)
-            .Select(r => new HotlineDto(r.h.Id, r.h.Name, r.h.Number, r.h.Type, r.h.ProvinceId, r.ProvinceName, r.h.VerifiedAt))
+            .Select(r => HotlinePublication.PublicEntry(r.h, r.ProvinceName)).OfType<HotlineDto>()
             .ToList();
         return new HotlineDirectoryDto(await CurrentVersionAsync(ct), ordered);
     }

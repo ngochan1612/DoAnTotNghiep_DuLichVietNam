@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../l10n/strings_vi.dart';
@@ -16,7 +16,11 @@ class LocationException implements Exception {
 /// Lấy vị trí MỘT LẦN khi người dùng chủ động bấm (Gần tôi, Dùng vị trí hiện tại...).
 /// Không theo dõi vị trí chạy nền (Luật Bảo vệ dữ liệu cá nhân).
 class LocationService {
-  Future<({double lat, double lng})> current() async {
+  Future<({double lat, double lng})> current() => _locate(allowLastKnown: true);
+
+  Future<({double lat, double lng})> currentForDirectory() => _locate(allowLastKnown: false);
+
+  Future<({double lat, double lng})> _locate({required bool allowLastKnown}) async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw LocationException(S.locationOff, canOpenSettings: true);
     }
@@ -36,6 +40,7 @@ class LocationService {
       return (lat: p.latitude, lng: p.longitude);
     } catch (_) {
       // GPS chậm: dùng vị trí đã biết gần nhất nếu có.
+      if (!allowLastKnown) throw LocationException(S.locationTimeout);
       final last = await Geolocator.getLastKnownPosition();
       if (last != null) return (lat: last.latitude, lng: last.longitude);
       throw LocationException(S.locationTimeout);

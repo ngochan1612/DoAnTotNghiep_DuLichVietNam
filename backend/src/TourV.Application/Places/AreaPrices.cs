@@ -71,7 +71,7 @@ public static class AreaPrices
     private static IQueryable<Joined> Approved(IAppDbContext db, DateOnly today)
     {
         var since = PriceRules.WindowStart(today);
-        return from r in db.PriceReports.AsNoTracking()
+        return from r in CommunityPrices.Reports(db)
                join p in db.Places on r.PlaceId equals p.Id
                where r.Status == PriceReportStatus.Approved && r.PaidAt >= since && p.Status == PlaceStatus.Approved && !p.IsDeleted
                select new Joined { PlaceId = r.PlaceId, ItemType = r.ItemType, Price = r.Price, CategoryId = p.CategoryId, ProvinceId = p.ProvinceId, Location = p.Location };

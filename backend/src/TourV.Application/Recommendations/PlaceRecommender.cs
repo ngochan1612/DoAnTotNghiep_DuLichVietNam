@@ -38,7 +38,7 @@ public sealed record UserTaste(IReadOnlyCollection<int> InterestTagIds, IReadOnl
 public sealed record ScoreComponents(double S1Interest, double S2Distance, double S3Quality, double S4Popularity, double S5Social,
     double S6Season = 0);
 
-public sealed record ScoredCandidate(Guid PlaceId, double Score, ScoreComponents Components);
+public sealed record ScoredCandidate(Guid PlaceId, double Score, ScoreComponents Components, ScoreComponents Contributions);
 
 /// <summary>
 /// AI01 formula, every component in [0, 1]:
@@ -69,9 +69,11 @@ public static class PlaceRecommender
                 var s4 = maxPopularity <= 0 ? 0 : Math.Log(1 + c.CheckIns + c.Saves + c.Posts) / maxPopularity;
                 var s5 = taste.FolloweeCount == 0 ? 0 : Math.Clamp((double)c.FolloweesWhoLiked / taste.FolloweeCount, 0, 1);
                 var s6 = c.InSeason ? 1.0 : 0.0;
-                var score = w.Interest * s1 + w.Distance * s2 + w.Quality * s3 + w.Popularity * s4 + w.Social * s5 + w.Season * s6;
+                var parts = new ScoreComponents(w.Interest * s1, w.Distance * s2, w.Quality * s3,
+                    w.Popularity * s4, w.Social * s5, w.Season * s6);
+                var score = parts.S1Interest + parts.S2Distance + parts.S3Quality + parts.S4Popularity + parts.S5Social + parts.S6Season;
                 return new ScoredCandidate(c.PlaceId, Math.Round(score, 4),
-                    new ScoreComponents(Math.Round(s1, 4), Math.Round(s2, 4), Math.Round(s3, 4), Math.Round(s4, 4), Math.Round(s5, 4), s6));
+                    new ScoreComponents(Math.Round(s1, 4), Math.Round(s2, 4), Math.Round(s3, 4), Math.Round(s4, 4), Math.Round(s5, 4), s6), parts);
             })
             .OrderByDescending(s => s.Score)
             .ThenBy(s => s.PlaceId)

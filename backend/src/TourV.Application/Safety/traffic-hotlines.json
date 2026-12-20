@@ -1,0 +1,176 @@
+{
+    "CheckedOn":  "2026-12-20",
+    "Source":  "https://csgt.bocongan.gov.vn/duong-day-nong",
+    "Entries":  [
+                    {
+                        "ProvinceId":  4,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Cao Bằng",
+                        "Number":  "0702811111"
+                    },
+                    {
+                        "ProvinceId":  20,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Lạng Sơn",
+                        "Number":  "0783121212"
+                    },
+                    {
+                        "ProvinceId":  22,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Quảng Ninh",
+                        "Number":  "0896141414"
+                    },
+                    {
+                        "ProvinceId":  24,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Bắc Ninh",
+                        "Number":  "0773358999"
+                    },
+                    {
+                        "ProvinceId":  8,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Tuyên Quang",
+                        "Number":  "0702323223"
+                    },
+                    {
+                        "ProvinceId":  15,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Lào Cai",
+                        "Number":  "0793212121"
+                    },
+                    {
+                        "ProvinceId":  12,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Lai Châu",
+                        "Number":  "0782222254"
+                    },
+                    {
+                        "ProvinceId":  11,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Điện Biên",
+                        "Number":  "0899227727"
+                    },
+                    {
+                        "ProvinceId":  14,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Sơn La",
+                        "Number":  "0776206626"
+                    },
+                    {
+                        "ProvinceId":  19,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Thái Nguyên",
+                        "Number":  "0705222000"
+                    },
+                    {
+                        "ProvinceId":  25,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Phú Thọ",
+                        "Number":  "0702011919"
+                    },
+                    {
+                        "ProvinceId":  1,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Hà Nội",
+                        "Number":  "0700209299"
+                    },
+                    {
+                        "ProvinceId":  31,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Hải Phòng",
+                        "Number":  "0797061111"
+                    },
+                    {
+                        "ProvinceId":  33,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Hưng Yên",
+                        "Number":  "0794898989"
+                    },
+                    {
+                        "ProvinceId":  37,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Ninh Bình",
+                        "Number":  "0772353333"
+                    },
+                    {
+                        "ProvinceId":  38,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Thanh Hóa",
+                        "Number":  "0707996366"
+                    },
+                    {
+                        "ProvinceId":  40,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Nghệ An",
+                        "Number":  "0705533737"
+                    },
+                    {
+                        "ProvinceId":  42,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Hà Tĩnh",
+                        "Number":  "0702003838"
+                    },
+                    {
+                        "ProvinceId":  44,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Quảng Trị",
+                        "Number":  "0773307474"
+                    },
+                    {
+                        "ProvinceId":  46,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Huế",
+                        "Number":  "0703757575"
+                    },
+                    {
+                        "ProvinceId":  48,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Đà Nẵng",
+                        "Number":  "0896434343"
+                    },
+                    {
+                        "ProvinceId":  51,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Quảng Ngãi",
+                        "Number":  "0705767676"
+                    },
+                    {
+                        "ProvinceId":  52,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Gia Lai",
+                        "Number":  "0705111811"
+                    },
+                    {
+                        "ProvinceId":  66,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Đắk Lắk",
+                        "Number":  "0796447474"
+                    },
+                    {
+                        "ProvinceId":  56,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Khánh Hòa",
+                        "Number":  "0764797979"
+                    },
+                    {
+                        "ProvinceId":  68,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Lâm Đồng",
+                        "Number":  "0772208686"
+                    },
+                    {
+                        "ProvinceId":  75,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Đồng Nai",
+                        "Number":  "0779980600"
+                    },
+                    {
+                        "ProvinceId":  79,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông TP. Hồ Chí Minh",
+                        "Number":  "0896050303"
+                    },
+                    {
+                        "ProvinceId":  80,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Tây Ninh",
+                        "Number":  "0779037070"
+                    },
+                    {
+                        "ProvinceId":  82,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Đồng Tháp",
+                        "Number":  "0703555555"
+                    },
+                    {
+                        "ProvinceId":  92,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Cần Thơ",
+                        "Number":  "0782656565"
+                    },
+                    {
+                        "ProvinceId":  86,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Vĩnh Long",
+                        "Number":  "0707564644"
+                    },
+                    {
+                        "ProvinceId":  96,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông Cà Mau",
+                        "Number":  "0783696969"
+                    },
+                    {
+                        "ProvinceId":  91,
+                        "Name":  "Đường dây nóng Cảnh sát giao thông An Giang",
+                        "Number":  "0702208686"
+                    }
+                ]
+}

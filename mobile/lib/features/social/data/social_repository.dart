@@ -47,9 +47,15 @@ class SocialRepository {
   Future<void> deletePost(String id) => _send(() => _dio.delete('/api/v1/posts/$id'));
 
   /// AI03: Llama gợi ý tiêu đề, mô tả, hashtag từ địa điểm đã gắn và nội dung đang viết. Có thể mất vài chục giây.
-  Future<PostSuggestion> suggestPost({required List<String> placeIds, String? draft}) async =>
+  Future<String> previewPost({required List<String> placeIds, String? draft}) async {
+    final data = await _send(() => _dio.post('/api/v1/ai/post-suggestion/preview',
+        data: {'placeIds': placeIds, 'draft': draft}));
+    return data['content'] as String;
+  }
+
+  Future<PostSuggestion> suggestPost({required List<String> placeIds, String? draft, required String approvedContent}) async =>
       PostSuggestion.fromJson(await _send(() => _dio.post('/api/v1/ai/post-suggestion',
-          data: {'placeIds': placeIds, 'draft': draft},
+          data: {'placeIds': placeIds, 'draft': draft, 'approvedContent': approvedContent},
           options: Options(receiveTimeout: const Duration(minutes: 3), sendTimeout: const Duration(seconds: 30)))));
 
   /// XH03: thả cảm xúc (nhấn = Thích). Chọn cảm xúc khác thì thay cảm xúc cũ, tổng không đổi.

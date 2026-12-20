@@ -22,7 +22,9 @@ public sealed record RecommendationQuery
     public int Limit { get; init; } = 10;
 }
 
-public sealed record RecommendationDto(PlaceSummaryDto Place, double Score, ScoreComponents Components, IReadOnlyList<string> Reasons);
+public sealed record DemoSignals(bool Reviews, bool CheckIns, bool Saves, bool Posts);
+public sealed record RecommendationDto(PlaceSummaryDto Place, double Score, ScoreComponents Components, IReadOnlyList<string> Reasons,
+    ScoreComponents Contributions, DemoSignals DemoSignals);
 
 /// <summary>AI01: place recommendations with the score components (to explain them and to measure Precision@K).</summary>
 public interface IRecommendationService
@@ -80,12 +82,19 @@ public sealed class RecommendationService(IAppDbContext db, IGlobalRatingProvide
         var ranked = PlaceRecommender.Rank(features, taste, weights.Value, Math.Clamp(q.Limit, 1, 50));
 
         var ids = ranked.Select(r => r.PlaceId).ToList();
+        var demoUsers = db.Users.Where(u => u.Email != null && u.Email.EndsWith(CommunityPrices.DemoSuffix)).Select(u => u.Id);
         var places = await db.Places.AsNoTracking().Where(p => ids.Contains(p.Id))
             .Select(p => new
             {
                 p.Id, p.Name, p.CategoryId, CategoryName = p.Category.Name, p.ProvinceId,
                 ProvinceName = p.Province != null ? p.Province.Name : null, p.Address,
                 Thumbnail = p.CoverImageUrl, p.CoverKind,
+                Demo = new DemoSignals(
+                    db.Reviews.Any(x => x.PlaceId == p.Id && demoUsers.Contains(x.UserId)),
+                    db.CheckIns.Any(x => x.PlaceId == p.Id && x.Visibility != Visibility.Private && demoUsers.Contains(x.UserId)),
+                    db.CollectionPlaces.Any(x => x.PlaceId == p.Id && db.Collections.Any(c => c.Id == x.CollectionId && demoUsers.Contains(c.OwnerId))),
+                    db.PostPlaces.Any(x => x.PlaceId == p.Id && db.Posts.Any(post => post.Id == x.PostId &&
+                        post.Visibility == Visibility.Public && !post.IsHidden && !post.IsDeleted && demoUsers.Contains(post.AuthorId)))),
             })
             .ToDictionaryAsync(p => p.Id, ct);
         var tagNames = await db.Tags.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name, ct);
@@ -111,7 +120,7 @@ public sealed class RecommendationService(IAppDbContext db, IGlobalRatingProvide
             result.Add(new RecommendationDto(
                 new PlaceSummaryDto(p.Id, p.Name, p.CategoryId, p.CategoryName, p.ProvinceId, p.ProvinceName, p.Address, r.Lat, r.Lng,
                     bayes, r.RatingCount, p.Thumbnail, km, p.CoverKind),
-                s.Score, s.Components, reasons));
+                s.Score, s.Components, reasons, s.Contributions, p.Demo));
         }
         return result;
     }

@@ -48,6 +48,7 @@ class PriceReportItem {
     required this.paidAt,
     required this.hasReceipt,
     required this.verifiedByLocation,
+    this.simulated = false,
     required this.status,
   });
   final String id;
@@ -57,6 +58,7 @@ class PriceReportItem {
   final DateTime paidAt;
   final bool hasReceipt;
   final bool verifiedByLocation;
+  final bool simulated;
   /// approved | pending | rejected
   final String status;
 
@@ -68,6 +70,7 @@ class PriceReportItem {
         paidAt: DateTime.parse(j['paidAt'] as String),
         hasReceipt: j['hasReceipt'] == true,
         verifiedByLocation: j['verifiedByLocation'] == true,
+        simulated: j['simulated'] == true,
         status: '${j['status']}',
       );
 }
@@ -117,6 +120,7 @@ class PriceBoard {
     required this.minReports,
     required this.windowMonths,
     this.estimates = const [],
+    this.catalogPrice,
   });
   final List<PriceStat> stats;
   final List<PriceReportItem> recent;
@@ -124,6 +128,7 @@ class PriceBoard {
   final int minReports;
   final int windowMonths;
   final List<PriceEstimate> estimates;
+  final Map<String, dynamic>? catalogPrice;
 
   PriceEstimate? estimateFor(String itemType) => estimates.where((e) => e.itemType == itemType).firstOrNull;
 
@@ -134,6 +139,7 @@ class PriceBoard {
         minReports: _i(j['minReports']),
         windowMonths: _i(j['windowMonths']),
         estimates: _maps(j['estimates']).map(PriceEstimate.fromJson).toList(),
+        catalogPrice: j['catalogPrice'] as Map<String, dynamic>?,
       );
 }
 

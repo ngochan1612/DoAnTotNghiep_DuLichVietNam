@@ -118,7 +118,7 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
     }
   }
 
-  /// AI03: Llama gợi ý từ địa điểm đã gắn và nội dung đang viết; người dùng xem, bỏ bớt hashtag rồi mới đưa vào ô soạn.
+  /// AI03: AI gợi ý từ địa điểm đã gắn và nội dung đang viết; người dùng xem, bỏ bớt hashtag rồi mới đưa vào ô soạn.
   Future<void> _aiWrite() async {
     if (_places.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(S.aiWriteNeedsPlace)));
@@ -127,10 +127,29 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
     setState(() => _aiWriting = true);
     try {
       final draft = _content.text.trim();
-      final suggestion = await ref.read(socialRepositoryProvider).suggestPost(
-            placeIds: _places.map((p) => p.id).toList(),
-            draft: draft.isEmpty ? null : draft,
-          );
+      final ids = _places.map((p) => p.id).toList();
+      final repo = ref.read(socialRepositoryProvider);
+      final preview = await repo.previewPost(placeIds: ids, draft: draft.isEmpty ? null : draft);
+      if (!mounted) return;
+      final approved = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Gửi nội dung cho Google Gemini?'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Đây là nội dung TourV sẽ gửi để tạo gợi ý. Nếu còn tên riêng hoặc chi tiết nhạy cảm, hãy quay lại sửa bản nháp.'),
+              const SizedBox(height: 12),
+              SelectableText(preview),
+            ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Quay lại soạn')),
+            FilledButton(key: const Key('approve_gemini'), onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Đồng ý gửi')),
+          ],
+        ),
+      );
+      if (approved != true || !mounted) return;
+      final suggestion = await repo.suggestPost(placeIds: ids, draft: draft.isEmpty ? null : draft, approvedContent: preview);
       if (!mounted) return;
       final text = await showModalBottomSheet<String>(
         context: context,
@@ -211,7 +230,7 @@ class _ComposePostScreenState extends ConsumerState<ComposePostScreen> {
             child: FilledButton(
               key: const Key('submit_post'),
               style: TourVTheme.compactFilled,
-              onPressed: _posting || _uploading || _videoProgress != null ? null : _submit,
+              onPressed: _aiWriting || _posting || _uploading || _videoProgress != null ? null : _submit,
               child: _posting
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Text(S.post),

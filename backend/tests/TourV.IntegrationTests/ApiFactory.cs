@@ -4,18 +4,30 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using TourV.Infrastructure.Persistence;
 using TourV.Application.Abstractions;
 
 namespace TourV.IntegrationTests;
 
 /// <summary>
-/// Runs the real API against a throw-away SQL Server database (TourV_IntegrationTests).
+/// Runs the real API against a new, explicitly named test database, retained after the test.
 /// The database files are created in TOURV_SQL_DATA (default E:\DevTools\sqldata) so nothing lands on drive C.
 /// Requires the SQLEXPRESS instance to be running (override with TOURV_SQL_SERVER).
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private const string Database = "TourV_IntegrationTests";
+    private readonly string Database = TestDatabaseName();
+    private readonly string signingKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(64));
+
+    private static string TestDatabaseName()
+    {
+        var name = Environment.GetEnvironmentVariable("TOURV_TEST_DATABASE") ?? "";
+        if (!Regex.IsMatch(name, @"\ATourV_Test_[A-Za-z0-9_]{1,48}\z"))
+            throw new InvalidOperationException("Specify a new TourV_Test_ database for this fixture.");
+        return name;
+    }
     private static readonly string SqlServer = Environment.GetEnvironmentVariable("TOURV_SQL_SERVER") ?? @".\SQLEXPRESS";
     private static readonly string DataDir = Environment.GetEnvironmentVariable("TOURV_SQL_DATA") ?? @"E:\DevTools\sqldata";
 
@@ -29,16 +41,41 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeLlmClient Llm { get; } = new();
     public FakeWeatherClient Weather { get; } = new();
     public FakeGoogleTokenValidator Google { get; } = new();
-    public static readonly string MediaDir = Path.Combine(DataDir, "..", "tmp", "test-media");
+    public static readonly string MediaDir = Path.Combine(DataDir, "..", "tmp", TestDatabaseName(), "test-media");
 
-    private static string ConnectionString(string db) =>
-        $"Server={SqlServer};Database={db};Trusted_Connection=True;TrustServerCertificate=True";
+    private static string ConnectionString(string db) => new SqlConnectionStringBuilder
+    {
+        DataSource = SqlServer, InitialCatalog = db, IntegratedSecurity = true, TrustServerCertificate = true
+    }.ConnectionString;
+
+    public void ConfigureIsolatedSql(IWebHostBuilder builder)
+    {
+        builder.UseSetting("Seed:AdminEmail", "");
+        builder.UseSetting("Seed:AdminPassword", "");
+        builder.UseSetting("Seed:Demo:Enabled", "false");
+        builder.UseSetting("Seed:Demo:TopUpAdmin", "false");
+        builder.ConfigureServices(s =>
+        {
+            s.RemoveAll<IEmailSender>();
+            s.AddSingleton<IEmailSender>(Emails);
+            s.RemoveAll<IPushSender>();
+            s.AddSingleton<IPushSender, TestPushSender>();
+        });
+        builder.UseSetting("ConnectionStrings:Default", ConnectionString(Database));
+        builder.ConfigureServices(services => services.ConfigureDbContext<AppDbContext>((sp, options) =>
+        {
+            var configured = sp.GetRequiredService<IConfiguration>().GetConnectionString("Default");
+            if (configured != ConnectionString(Database))
+                throw new InvalidOperationException("Host configuration does not match the isolated test target.");
+            options.AddInterceptors(new TestSqlGuard(SqlServer, Database));
+        }));
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Default", ConnectionString(Database));
-        builder.UseSetting("Jwt:Key", "integration-tests-signing-key-0123456789abcdef");
+        ConfigureIsolatedSql(builder);
+        builder.UseSetting("Jwt:Key", signingKey);
         builder.UseSetting("Seed:RunOnStartup", "true");
         builder.UseSetting("Media:LocalPath", MediaDir);
         // the seasons draft would add hazard seasons to the provinces used by the season tests
@@ -47,8 +84,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:Samples:Enabled", "false");
         builder.ConfigureServices(s =>
         {
-            s.RemoveAll<IEmailSender>();
-            s.AddSingleton<IEmailSender>(Emails);
             s.RemoveAll<TourV.Application.Ai.ILlmClient>();
             s.AddSingleton<TourV.Application.Ai.ILlmClient>(Llm);
             s.RemoveAll<TourV.Application.Places.IWeatherClient>();
@@ -62,21 +97,40 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await using var conn = new SqlConnection(ConnectionString("master"));
         await conn.OpenAsync();
+        await VerifyTargetAsync(conn, "master");
         var sql = $"""
             IF DB_ID('{Database}') IS NOT NULL
-            BEGIN
-                ALTER DATABASE [{Database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-                DROP DATABASE [{Database}];
-            END
+                THROW 50001, 'Test database already exists. Choose a new test name.', 1;
             CREATE DATABASE [{Database}]
                 ON (NAME = N'{Database}', FILENAME = N'{Path.Combine(DataDir, Database + ".mdf")}')
                 LOG ON (NAME = N'{Database}_log', FILENAME = N'{Path.Combine(DataDir, Database + "_log.ldf")}');
             """;
         await using var cmd = new SqlCommand(sql, conn);
         await cmd.ExecuteNonQueryAsync();
+        await using var target = new SqlConnection(ConnectionString(Database));
+        await target.OpenAsync();
+        await VerifyTargetAsync(target, Database);
+    }
+
+    private static async Task VerifyTargetAsync(SqlConnection connection, string expectedDatabase)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ServerName')), DB_NAME()";
+        using var reader = await cmd.ExecuteReaderAsync();
+        var expectedServer = SqlServer.StartsWith(@".\", StringComparison.Ordinal)
+            ? Environment.MachineName + SqlServer[1..] : SqlServer;
+        if (!await reader.ReadAsync() || !string.Equals(reader.GetString(0), expectedServer, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(reader.GetString(1), expectedDatabase, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Connected SQL Server or database differs from the requested test target.");
     }
 
     Task IAsyncLifetime.DisposeAsync() => Task.CompletedTask;
+}
+
+internal sealed class TestPushSender : IPushSender
+{
+    public Task SendAsync(IReadOnlyCollection<string> deviceTokens, string title, string body,
+        IReadOnlyDictionary<string, string> data, CancellationToken ct) => Task.CompletedTask;
 }
 
 public sealed partial class CapturingEmailSender : IEmailSender

@@ -38,7 +38,10 @@ double _d(Object? v) => (v as num?)?.toDouble() ?? 0;
 List<Map<String, dynamic>> _list(Object? v) => (v as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
 
 class Recommendation {
-  const Recommendation({required this.place, required this.score, required this.components, required this.reasons});
+  const Recommendation({required this.place, required this.score, required this.components, required this.reasons,
+    this.contributions = const [], this.demoSources = const []});
+  final List<double> contributions;
+  final List<String> demoSources;
   final PlaceSummary place;
   final double score;
   /// S1..S6 trong [0, 1]
@@ -46,9 +49,21 @@ class Recommendation {
   final List<String> reasons;
   factory Recommendation.fromJson(Map<String, dynamic> j) {
     final c = Map<String, dynamic>.from(j['components'] as Map);
+    final parts = j['contributions'];
+    final demo = j['demoSignals'];
     return Recommendation(
       place: PlaceSummary.fromJson(Map<String, dynamic>.from(j['place'] as Map)),
       score: _d(j['score']),
+      contributions: parts is Map ? [
+        for (final key in const ['s1Interest', 's2Distance', 's3Quality', 's4Popularity', 's5Social', 's6Season'])
+          if (parts[key] is num) (parts[key] as num).toDouble(),
+      ] : const [],
+      demoSources: demo is Map ? [
+        if (demo['reviews'] == true) 'đánh giá',
+        if (demo['checkIns'] == true) 'check-in',
+        if (demo['saves'] == true) 'lượt lưu',
+        if (demo['posts'] == true) 'bài viết',
+      ] : const [],
       components: [
         _d(c['s1Interest']),
         _d(c['s2Distance']),
@@ -714,8 +729,25 @@ class RecommendationCard extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(item.place.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600))),
-                Chip(
-                  label: Text(S.matchScore((item.score * 100).round())),
+                ActionChip(
+                  tooltip: 'Vì sao gợi ý nơi này?',
+                  onPressed: item.contributions.length == 6 ? () => showModalBottomSheet<void>(
+                    context: context, isScrollControlled: true, showDragHandle: true,
+                    builder: (_) => SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text('Vì sao gợi ý nơi này?', style: theme.textTheme.titleLarge),
+                        Text('${item.place.name} · ${(item.score * 100).round()}/100 điểm phù hợp'),
+                        const Text('Điểm dùng để xếp hạng trong phạm vi đang xem. Mỗi dòng là số điểm đóng góp trên thang 100.'),
+                        for (var i = 0; i < 6; i++)
+                          ListTile(dense: true, contentPadding: EdgeInsets.zero,
+                            title: Text(i == 4 ? 'Người đang theo dõi' : S.scoreParts[i]),
+                            trailing: Text('${(item.contributions[i] * 100).toStringAsFixed(2).replaceAll('.', ',')} điểm')),
+                        if (item.place.distanceKm == null) const Text('Thiếu vị trí: tiêu chí khoảng cách dùng mức trung tính.'),
+                        const Text('Bản bảo vệ có sử dụng dữ liệu mô phỏng trong tập xếp hạng.'),
+                        if (item.demoSources.isNotEmpty) Text('Tại địa điểm này, có ${item.demoSources.join(', ')} từ tài khoản mô phỏng.'),
+                      ]))),
+                  ) : null,
+                  label: Text('Phù hợp ${(item.score * 100).round()}/100'),
                   backgroundColor: TourVColors.field,
                   visualDensity: VisualDensity.compact,
                 ),

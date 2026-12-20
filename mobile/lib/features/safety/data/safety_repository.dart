@@ -139,11 +139,12 @@ class SafetyRepository {
   Future<void> deleteContact(String id) => _send(() => _dio.delete('/api/v1/me/emergency-contacts/$id'));
 
   // ---- AT03: đồng bộ theo version, lưu Hive theo tỉnh
-  String _key(int? provinceId) => 'dir_${provinceId ?? 0}';
+  String _key(int? provinceId) => 'verified_dir_v1_${provinceId ?? 0}';
 
   List<Hotline> cachedHotlines(int? provinceId) => [
         for (final h in ((LocalStore.box(LocalStore.hotlines).get(_key(provinceId)) as Map?)?['items'] as List? ?? const []))
-          Hotline.fromJson(Map<String, dynamic>.from(h as Map)),
+          if (h is Map && h['sourceCheckedOn'] is String && h['sourceUrl'] is String)
+            Hotline.fromJson(Map<String, dynamic>.from(h)),
       ];
 
   /// Tải danh bạ nếu version trên máy cũ hơn (304 = giữ bản cũ). Trả danh bạ (cục bộ nếu mất mạng).

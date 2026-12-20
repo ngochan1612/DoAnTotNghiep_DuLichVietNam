@@ -29,7 +29,7 @@ public enum ModerationAction { Hide = 0, Dismiss = 1 }
 
 public sealed record PriceQueueRow(
     Guid Id, Guid PlaceId, string PlaceName, PriceItemType ItemType, string ItemName, long Price, DateOnly PaidAt, double? Median,
-    string? FlagReason, string? ReceiptImageUrl, double? DistanceMeters, string ReporterName, DateTime CreatedAt);
+    string? FlagReason, string? ReceiptImageUrl, double? DistanceMeters, string ReporterName, DateTime CreatedAt, bool Simulated = false);
 
 /// <summary>QT03: moderation queue for violation reports (XH06) and flagged price reports (PR).</summary>
 public interface IModerationService
@@ -193,6 +193,7 @@ public sealed class ModerationService(
             .Select(r => new
             {
                 r.Id, r.PlaceId, r.ItemType, r.ItemName, r.Price, r.PaidAt, r.FlagReason, r.ReceiptImageUrl, r.DistanceMeters, r.CreatedAt,
+                Simulated = db.Users.Any(u => u.Id == r.UserId && u.Email != null && u.Email.EndsWith(TourV.Application.Places.CommunityPrices.DemoSuffix)),
                 PlaceName = db.Places.IgnoreQueryFilters().Where(p => p.Id == r.PlaceId).Select(p => p.Name).FirstOrDefault(),
                 Reporter = db.Users.Where(u => u.Id == r.UserId).Select(u => u.IsDeleted ? null : u.FullName).FirstOrDefault(),
             })
@@ -201,7 +202,7 @@ public sealed class ModerationService(
         // Current median of the same place and item type, to compare with.
         var placeIds = rows.Select(r => r.PlaceId).Distinct().ToList();
         var since = PriceRules.WindowStart(VietnamTime.Today(clock));
-        var approved = await db.PriceReports.AsNoTracking()
+        var approved = await TourV.Application.Places.CommunityPrices.Reports(db)
             .Where(r => placeIds.Contains(r.PlaceId) && r.Status == PriceReportStatus.Approved && r.PaidAt >= since)
             .Select(r => new { r.PlaceId, r.ItemType, r.Price }).ToListAsync(ct);
         var medians = approved.GroupBy(r => (r.PlaceId, r.ItemType))
@@ -209,7 +210,7 @@ public sealed class ModerationService(
 
         var items = rows.Select(r => new PriceQueueRow(r.Id, r.PlaceId, r.PlaceName ?? "?", r.ItemType, r.ItemName, r.Price, r.PaidAt,
             medians.GetValueOrDefault((r.PlaceId, r.ItemType)), r.FlagReason, r.ReceiptImageUrl, r.DistanceMeters,
-            r.Reporter ?? Domain.Users.User.DeletedDisplayName, r.CreatedAt)).ToList();
+            r.Reporter ?? Domain.Users.User.DeletedDisplayName, r.CreatedAt, r.Simulated)).ToList();
         return new PagedResult<PriceQueueRow>(items, page, size, total);
     }
 

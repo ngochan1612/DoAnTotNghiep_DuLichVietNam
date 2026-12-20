@@ -10,7 +10,7 @@ public enum DefaultPriceGroup : byte { Eatery = 0, Cafe = 1, Restaurant = 2, Att
 /// One row of data/seed/default-reference-prices.json: a typical price range (VND) for a kind of place, filled in by
 /// the project owner with its source. Shown only as "Giá tham khảo", never mixed with community prices.
 /// </summary>
-public sealed record DefaultPriceRange(DefaultPriceGroup Group, long Min, long Max, string Unit, string? Source, string? SourceUrl);
+public sealed record DefaultPriceRange(DefaultPriceGroup Group, long Min, long Max, string Unit, string? Source, string? SourceUrl, DateOnly? VerifiedAt = null);
 
 public interface IDefaultPriceTable
 {

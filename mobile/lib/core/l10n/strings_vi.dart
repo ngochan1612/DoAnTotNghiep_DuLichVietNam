@@ -1,4 +1,4 @@
-﻿/// Chuỗi giao diện tiếng Việt, đặt tập trung một chỗ.
+/// Chuỗi giao diện tiếng Việt, đặt tập trung một chỗ.
 abstract final class S {
   static const appName = 'TourV';
   static const appTagline = 'Mạng xã hội chia sẻ địa điểm du lịch Việt Nam';
@@ -255,7 +255,7 @@ abstract final class S {
   static const aiWriteNeedsPlace = 'Hãy gắn ít nhất 1 địa điểm để AI gợi ý.';
   static const aiWriteTitle = 'Gợi ý bài viết';
   static const aiWriteNote =
-      'AI dựa vào địa điểm đã gắn và nội dung bạn đang viết (không gửi tên, email). Hãy sửa lại cho đúng trải nghiệm của bạn.';
+      'AI dùng địa điểm đã gắn và bản nháp. Hãy kiểm tra các chi tiết và chỉnh sửa cho đúng trải nghiệm trước khi đăng.';
   static const aiWriteHashtags = 'Hashtag (bấm để bỏ chọn)';
   static const useSuggestion = 'Dùng gợi ý';
 

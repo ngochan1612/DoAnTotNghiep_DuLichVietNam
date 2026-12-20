@@ -13,7 +13,7 @@ using TourV.Domain.Social;
 namespace TourV.Application.Ai;
 
 /// <summary>AI03: the places tagged in the post (1-10) and the user's own notes or draft (optional).</summary>
-public sealed record PostSuggestionRequest(IReadOnlyList<Guid> PlaceIds, string? Draft);
+public sealed record PostSuggestionRequest(IReadOnlyList<Guid> PlaceIds, string? Draft, string? ApprovedContent = null);
 
 /// <summary>A suggestion the user edits before posting. Hashtags start with '#'.</summary>
 public sealed record PostSuggestionDto(string Title, string Content, IReadOnlyList<string> Hashtags, string Model, int Attempts, int LatencyMs);
@@ -107,6 +107,7 @@ public static class PostSuggestionParser
 
 public interface IPostWritingService
 {
+    Task<string> PreviewAsync(PostSuggestionRequest request, CancellationToken ct);
     Task<PostSuggestionDto> SuggestAsync(Guid userId, PostSuggestionRequest request, CancellationToken ct);
 }
 
@@ -125,9 +126,9 @@ public sealed class PostWritingService(
     public const int MaxRetries = 2;
     public const int MaxDraftLength = 2000;
 
-    public async Task<PostSuggestionDto> SuggestAsync(Guid userId, PostSuggestionRequest request, CancellationToken ct)
+    public async Task<string> PreviewAsync(PostSuggestionRequest request, CancellationToken ct)
     {
-        using var rateLease = await AiRateLimit.AcquireAsync(db, userId, AiKinds.Post, clock, ct);
+
         var ids = request.PlaceIds.Distinct().ToList();
         var places = await db.Places.AsNoTracking()
             .Where(p => ids.Contains(p.Id) && p.Status == PlaceStatus.Approved)
@@ -143,8 +144,17 @@ public sealed class PostWritingService(
             ["places"] = PostPrompt.PlaceList(places.OrderBy(p => ids.IndexOf(p.Id))),
             ["draft"] = string.IsNullOrEmpty(draft) ? "(không có)" : draft,
         };
+        return TripNote.RedactPii(PromptTemplate.Fill(prompts.Get("post-user"), values))!;
+    }
+
+    public async Task<PostSuggestionDto> SuggestAsync(Guid userId, PostSuggestionRequest request, CancellationToken ct)
+    {
+        var content = await PreviewAsync(request, ct);
+        if (!string.Equals(content, request.ApprovedContent, StringComparison.Ordinal))
+            throw AppException.BadRequest("ai_consent_required", "Hãy xem lại nội dung và đồng ý gửi cho Google Gemini.");
+        using var rateLease = await AiRateLimit.AcquireAsync(db, userId, AiKinds.Post, clock, ct);
         var system = prompts.Get("post-system");
-        var messages = new List<LlmMessage> { LlmMessage.User(PromptTemplate.Fill(prompts.Get("post-user"), values)) };
+        var messages = new List<LlmMessage> { LlmMessage.User(content) };
 
         var watch = Stopwatch.StartNew();
         var log = new AiRequestLog { UserId = userId, Kind = AiKinds.Post };
@@ -171,22 +181,22 @@ public sealed class PostWritingService(
         }
         catch (Exception ex) when (ex is not AppException)
         {
-            logger.LogWarning(ex, "LLM call failed (AI03)");
-            log.Error = Truncate(ex.Message);
+            logger.LogWarning("AI03 provider unavailable");
+            log.Error = "provider_unavailable";
             await SaveLogAsync(log, watch);
             throw new AppException(503, "ai_unavailable", Messages.AiUnavailable);
         }
 
         if (parsed is not { Success: true })
         {
-            log.Error = Truncate(parsed?.Error ?? "no valid JSON");
+            log.Error = "invalid_response";
             await SaveLogAsync(log, watch);
             throw new AppException(502, "ai_no_valid_post", Messages.AiNoValidPost);
         }
         log.Success = true;
         log.ItemsReturned = parsed.Hashtags.Count;
         await SaveLogAsync(log, watch);
-        logger.LogInformation("AI03 post: {Places} places, model {Model}, {Attempts} attempts, {Ms} ms", places.Count, log.Model, log.Attempts, log.LatencyMs);
+        logger.LogInformation("AI03 post: model {Model}, {Attempts} attempts, {Ms} ms", log.Model, log.Attempts, log.LatencyMs);
         return new PostSuggestionDto(parsed.Title, parsed.Content, parsed.Hashtags, log.Model, log.Attempts, log.LatencyMs);
     }
 

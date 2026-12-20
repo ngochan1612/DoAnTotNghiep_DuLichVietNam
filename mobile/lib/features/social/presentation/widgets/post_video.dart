@@ -30,7 +30,11 @@ class _PostVideoViewState extends State<PostVideoView> {
   Future<void> _tap() async {
     final c = _controller;
     if (c != null) {
-      setState(() => c.value.isPlaying ? c.pause() : c.play());
+      if (c.value.isPlaying) {
+        await c.pause();
+      } else {
+        await c.play();
+      }
       return;
     }
     setState(() => _loading = true);

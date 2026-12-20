@@ -300,6 +300,7 @@ class _DirectorySectionState extends ConsumerState<DirectorySection> {
   List<Facility> _facilities = const [];
   /// Số cơ sở hỗ trợ của tỉnh đã tải sẵn cho SOS Offline.
   int _packCount = 0;
+  int _syncGeneration = 0;
   bool _syncing = false;
   bool _locating = false;
 
@@ -316,12 +317,15 @@ class _DirectorySectionState extends ConsumerState<DirectorySection> {
 
   Future<void> _sync() async {
     setState(() => _syncing = true);
-    final list = await _repo.syncHotlines(_provinceId);
+    final generation = ++_syncGeneration;
     final provinceId = _provinceId;
-    if (provinceId != null) await _repo.syncHotlines(null); // giữ bản quốc gia cho nút gọi khẩn cấp
+    final repo = _repo;
+    final list = await repo.syncHotlines(provinceId);
+    if (!mounted || generation != _syncGeneration) return;
+    if (provinceId != null) await repo.syncHotlines(null); // giữ bản quốc gia cho nút gọi khẩn cấp
     // SOS Offline: tải sẵn mọi cơ sở hỗ trợ của tỉnh để tìm nơi gần nhất khi mất mạng.
-    final packCount = provinceId == null ? 0 : await _repo.syncFacilityPack(provinceId);
-    if (mounted) {
+    final packCount = provinceId == null ? 0 : await repo.syncFacilityPack(provinceId);
+    if (mounted && generation == _syncGeneration) {
       setState(() {
         _hotlines = list;
         _packCount = packCount;
@@ -332,6 +336,7 @@ class _DirectorySectionState extends ConsumerState<DirectorySection> {
 
   Future<void> _choose(int? id) async {
     await saveDirectoryProvince(id);
+    if (!mounted) return;
     setState(() {
       _provinceId = id;
       _hotlines = _repo.cachedHotlines(id);
@@ -343,12 +348,15 @@ class _DirectorySectionState extends ConsumerState<DirectorySection> {
   Future<void> _useMyLocation() async {
     setState(() => _locating = true);
     try {
-      final pos = await ref.read(locationServiceProvider).current();
+      final pos = await ref.read(locationServiceProvider).currentForDirectory();
+      if (!mounted) return;
       final province = await ref.read(placesRepositoryProvider).locateProvince(pos.lat, pos.lng);
+      if (!mounted) return;
       final facilities = await _repo.facilities(pos.lat, pos.lng);
       if (!mounted) return;
       setState(() => _facilities = facilities);
-      if (province != null) await _choose(province.id);
+      await _choose(province?.id);
+      if (province == null && mounted) _snack(context, S.chooseProvinceHint);
     } on LocationException catch (e) {
       if (mounted) _snack(context, e.message, error: true);
     } on ApiException catch (e) {

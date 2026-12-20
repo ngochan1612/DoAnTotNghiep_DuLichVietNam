@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'trip_estimate_screen.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -168,6 +170,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         title: const Text(S.tabExplore),
         // Trợ lý mở từ Sổ tay và menu ⋯ của bài viết; "Đề xuất của tôi" mở từ trang tài khoản; nút nổi bên dưới vẫn để đề xuất (DD05).
         actions: [
+          IconButton(tooltip: 'Dự toán chuyến đi', icon: const Icon(Icons.calculate_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TripEstimateScreen()))),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Tooltip(

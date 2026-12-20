@@ -84,8 +84,8 @@ public sealed class OpenAiLlmClient(IOptions<LlmOptions> options, ILogger<OpenAi
                 throw new LlmCallException(LlmErrors.Describe(o.Model, ex.Status, body), ex);
 
             // Only disable the specific optional parameter(s) rejected by the provider, never on transient/content 400s.
-            logger.LogWarning("LLM {Model} rejected optional parameters ({Error}); retrying without{Json}{Reasoning}",
-                o.Model, LlmErrors.Describe(o.Model, ex.Status, body),
+            logger.LogWarning("LLM {Model} rejected optional parameters (HTTP {Status}); retrying without{Json}{Reasoning}",
+                o.Model, ex.Status,
                 dropJson ? " response_format" : "", dropReasoning ? " reasoning_effort" : "");
             try
             {

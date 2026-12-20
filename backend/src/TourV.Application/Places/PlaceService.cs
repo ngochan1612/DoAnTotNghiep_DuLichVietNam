@@ -214,8 +214,11 @@ public sealed class PlaceService(IAppDbContext db, IGlobalRatingProvider ratings
                 .ThenByDescending(p => p.Description != null),
         };
 
-        var rows = await ordered.ThenBy(p => p.Id)
+        // Page the ranked keys before loading names, images and spatial values.
+        var pageIds = await ordered.ThenBy(p => p.Id)
             .Skip((q.Page - 1) * q.Size).Take(q.Size)
+            .Select(p => p.Id).ToListAsync(ct);
+        var rows = await Visible.Where(p => pageIds.Contains(p.Id))
             .Select(p => new
             {
                 p.Id, p.Name, p.CategoryId, CategoryName = p.Category.Name, p.ProvinceId,
@@ -225,7 +228,8 @@ public sealed class PlaceService(IAppDbContext db, IGlobalRatingProvider ratings
             })
             .ToListAsync(ct);
 
-        var items = rows.Select(r => new PlaceSummaryDto(
+        var rowsById = rows.ToDictionary(r => r.Id);
+        var items = pageIds.Where(rowsById.ContainsKey).Select(id => rowsById[id]).Select(r => new PlaceSummaryDto(
                 r.Id, r.Name, r.CategoryId, r.CategoryName, r.ProvinceId, r.ProvinceName, r.Address, r.Lat, r.Lng,
                 PlaceMapping.Score(r.RatingCount, r.RatingAverage, c), r.RatingCount, r.Thumbnail,
                 origin is null ? null : PlaceMapping.KmBetween(origin.Y, origin.X, r.Lat, r.Lng), r.CoverKind))

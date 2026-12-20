@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\TourV.Api\TourV.Api.csproj" />
+    <ProjectReference Include="..\..\src\TourV.Admin\TourV.Admin.csproj" Aliases="AdminSite" />
   </ItemGroup>
 
 </Project>

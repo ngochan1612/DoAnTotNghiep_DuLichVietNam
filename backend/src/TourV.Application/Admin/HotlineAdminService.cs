@@ -118,7 +118,8 @@ public sealed class HotlineAdminService(IAppDbContext db, IValidator<HotlineEdit
         {
             hotline = await db.Hotlines.FirstOrDefaultAsync(h => h.Id == id, ct) ?? throw AppException.NotFound(Messages.HotlineNotFound);
             // A different number must be checked again.
-            if (hotline.Number != model.Number && !model.MarkVerified) hotline.VerifiedAt = null;
+            if (!model.MarkVerified && (hotline.Number != model.Number || hotline.ProvinceId != model.ProvinceId ||
+                hotline.Type != model.Type || hotline.Name != model.Name || hotline.SourceUrl != model.SourceUrl)) hotline.VerifiedAt = null;
         }
         else
         {
