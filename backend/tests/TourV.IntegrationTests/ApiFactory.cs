@@ -41,7 +41,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeLlmClient Llm { get; } = new();
     public FakeWeatherClient Weather { get; } = new();
     public FakeGoogleTokenValidator Google { get; } = new();
-    public static readonly string MediaDir = Path.Combine(DataDir, "..", "tmp", TestDatabaseName(), "test-media");
+    public static readonly string MediaDir = Environment.GetEnvironmentVariable("TOURV_TEST_MEDIA") ?? Path.Combine(DataDir, "..", "tmp", TestDatabaseName(), "test-media");
 
     private static string ConnectionString(string db) => new SqlConnectionStringBuilder
     {
@@ -105,6 +105,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 ON (NAME = N'{Database}', FILENAME = N'{Path.Combine(DataDir, Database + ".mdf")}')
                 LOG ON (NAME = N'{Database}_log', FILENAME = N'{Path.Combine(DataDir, Database + "_log.ldf")}');
             """;
+        if (Environment.GetEnvironmentVariable("TOURV_SQL_DEFAULT_FILES") == "true")
+            sql = $"IF DB_ID(N'{Database}') IS NOT NULL THROW 50001, 'Test database already exists.', 1; CREATE DATABASE [{Database}];";
         await using var cmd = new SqlCommand(sql, conn);
         await cmd.ExecuteNonQueryAsync();
         await using var target = new SqlConnection(ConnectionString(Database));

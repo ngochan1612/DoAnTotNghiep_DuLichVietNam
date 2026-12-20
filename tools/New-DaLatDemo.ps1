@@ -1,13 +1,14 @@
-﻿param([switch]$FullSuite)
+param([switch]$FullSuite)
 $ErrorActionPreference = 'Stop'
-. E:\DevTools\tourv-env.ps1
+if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw "Install .NET SDK 10 first." }
 $root = Split-Path -Parent $PSScriptRoot
 $env:TOURV_TEST_DATABASE = 'TourV_Test_DaLat_' + [guid]::NewGuid().ToString('N')
 $env:TOURV_SQL_SERVER = '.\SQLEXPRESS'
-$env:TOURV_SQL_DATA = 'E:\DevTools\sqldata'
+$env:TOURV_SQL_DEFAULT_FILES = 'true'
 $dir = Join-Path $env:TEMP $env:TOURV_TEST_DATABASE
 New-Item -ItemType Directory $dir -ErrorAction Stop | Out-Null
 $env:Seed__DataPath = $dir
+$env:TOURV_TEST_MEDIA = Join-Path $dir 'test-media'
 foreach ($name in 'categories.json','tags.json','default-reference-prices.json','place-illustrations.json') {
     Copy-Item (Join-Path "$root/data/seed" $name) $dir
 }
@@ -33,7 +34,7 @@ try {
     $filter = @('--filter','FullyQualifiedName~DaLatDemoTests')
     if ($FullSuite) { $filter = @() }
     $ErrorActionPreference = 'Continue'
-    dotnet test "$root/backend/tests/TourV.IntegrationTests" --no-restore @filter --logger 'trx;LogFileName=demo.trx' --results-directory $dir *> "$dir/run.log"
+    dotnet test "$root/backend/tests/TourV.IntegrationTests" @filter --logger 'trx;LogFileName=demo.trx' --results-directory $dir *> "$dir/run.log"
     $status = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
     if (!(Test-Path "$dir/demo.trx")) { throw "Build/test runner failed. See local log in $dir." }

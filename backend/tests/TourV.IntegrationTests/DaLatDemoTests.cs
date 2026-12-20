@@ -1,4 +1,7 @@
 using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Identity;
+using TourV.Domain.Users;
 using FluentAssertions;
 using TourV.Application.Auth;
 using TourV.Application.Itineraries;
@@ -26,6 +29,14 @@ public class DaLatDemoTests(ApiFactory factory)
         var truc = await Account("truc", "Thanh Trúc");
         var ha = await Account("ha", "Mẫn Hà");
         var qui = await Account("qui", "Ngọc Quí");
+        await Account("guest", "Khách thử");
+        var admin = await Account("admin", "Quản trị demo");
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            var account = await users.FindByIdAsync(admin.Id.ToString());
+            (await users.AddToRoleAsync(account!, Roles.Admin)).Succeeded.Should().BeTrue();
+        }
         var members = new[] { han, truc, ha, qui };
         var day = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(3);
         var g = await http.SendAsync(HttpMethod.Post, "/api/v1/groups", han,

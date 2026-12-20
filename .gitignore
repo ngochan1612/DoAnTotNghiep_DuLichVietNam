@@ -37,3 +37,10 @@ data/osm/raw/*.status.json
 *.apk
 *.aab
 mobile/flutter-apk/
+
+backend/artifacts/
+*.dpapi
+.env
+*.mdf
+*.ldf
+*.bak
